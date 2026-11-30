@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "last_updated": "2026-11-23",
+    "last_updated": "2026-11-30",
     "staleness_days": 7,
     "description": "Active credit card transfer bonuses. Each bonus shows the current promotional ratio along with primary sources verifying it. Refreshed weekly via scripts/refresh-transfer-bonuses.py which scrapes Frequent Miler and cross-checks against AwardWallet. Confidence levels per Research Integrity Protocol: VERIFIED = both FM and AwardWallet agree; LIKELY = only FM; UNVERIFIED = inferred or single mention without strong source.",
     "primary_sources": [
@@ -197,30 +197,6 @@
     }
   ],
   "expired_recently": [
-    {
-      "id": "citi_typ_to_jal_mileage_bank_30pct_2026_10",
-      "from_display": "Citi ThankYou Rewards",
-      "to_display": "JAL (Japan Airlines) Mileage Bank",
-      "bonus_pct": 30,
-      "end_date_inclusive": "2026-10-24",
-      "note": "Recently expired (auto-moved from active list)."
-    },
-    {
-      "id": "citi_typ_to_avianca_lifemiles_25pct_2026_10",
-      "from_display": "Citi ThankYou Rewards",
-      "to_display": "Avianca LifeMiles",
-      "bonus_pct": 25,
-      "end_date_inclusive": "2026-10-24",
-      "note": "Recently expired (auto-moved from active list)."
-    },
-    {
-      "id": "amex_membership_rewards_to_aeromexico_clubpremier_20pct_2026_10",
-      "from_display": "Amex Membership Rewards",
-      "to_display": "AeroMexico ClubPremier",
-      "bonus_pct": 20,
-      "end_date_inclusive": "2026-10-30",
-      "note": "Recently expired (auto-moved from active list)."
-    },
     {
       "id": "rove_to_jal_mileage_bank_50pct_2026_10",
       "from_display": "Rove Miles",
