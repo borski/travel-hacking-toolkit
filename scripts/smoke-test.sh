@@ -294,6 +294,15 @@ PY
     ok "plugin: components present (skills/, .mcp.json, agents/travel-hacker.md)"
   fi
 
+  # 10b. Airbnb MCP server must be pinned (npx runs it with the user's env)
+  if grep -q "mcp-server-airbnb@latest" .mcp.json plugins/travel-hacking-toolkit/.mcp.json opencode.json 2>/dev/null; then
+    fail "MCP: @openbnb/mcp-server-airbnb is unpinned (@latest); pin an exact version"
+  elif grep -q "PIN_EXACT_VERSION" .mcp.json plugins/travel-hacking-toolkit/.mcp.json opencode.json 2>/dev/null; then
+    warn "MCP: Airbnb server version placeholder not filled in; it will not start until pinned (README: Pinning the Airbnb MCP server)"
+  else
+    ok "MCP: Airbnb server pinned to an exact version"
+  fi
+
   # 11. All Python scripts compile
   py_errors=0
   for py in scripts/*.py; do

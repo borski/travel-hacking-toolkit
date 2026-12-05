@@ -389,7 +389,23 @@ MCP (Model Context Protocol) servers give your AI real-time tools it can call di
 - `.mcp.json` for Claude Code (auto-discovered from the repo root)
 - `plugins/travel-hacking-toolkit/.mcp.json` for Codex plugin installs
 
-Skiplagged, Kiwi.com, Trivago, Ferryhopper, and Airbnb need no setup at all. LiteAPI is also a remote server but needs an API key configured in your settings.
+Skiplagged, Kiwi.com, Trivago, Ferryhopper, and Airbnb need no keys. LiteAPI is also a remote server but needs an API key configured in your settings.
+
+#### Pinning the Airbnb MCP server
+
+Airbnb is the one server that runs locally: `npx` downloads `@openbnb/mcp-server-airbnb` from npm and runs it at session start. Claude Code and OpenCode start it with your full shell environment, which after `setup-keys.sh` includes every travel and bank credential, so an unpinned `@latest` would run whatever the newest npm release is with those variables visible to it. The three configs therefore pin one exact version, and the server no longer passes `--ignore-robots-txt` (it now honours Airbnb's robots.txt, so some requests may be refused).
+
+The configs pin `@openbnb/mcp-server-airbnb@0.3.0` (checked 2026-12-05). To move to a newer release:
+
+```bash
+npm view @openbnb/mcp-server-airbnb version          # newest published version
+npm view @openbnb/mcp-server-airbnb time --json      # publish dates, to pick a release that has been out a while
+# then replace 0.3.0 with that version in all three files:
+#   .mcp.json, plugins/travel-hacking-toolkit/.mcp.json, opencode.json
+python3 -m unittest discover -s scripts/tests        # checks all three use the same pinned version
+```
+
+To upgrade later, review the release on GitHub, change the version in all three files, and rerun the test. To keep your other credentials away from it entirely, start your agent from a shell that has not loaded them, or (macOS/Linux, Claude Code) change the Airbnb entry to `"command": "env", "args": ["-i", "PATH=${PATH}", "HOME=${HOME}", "npx", "-y", "@openbnb/mcp-server-airbnb@<version>"]`.
 
 **Why Codex needs a plugin:** OpenCode and Claude Code both auto-discover MCP servers from a repo-local config file. Codex doesn't. It only loads MCP servers from `~/.codex/config.toml` or from an installed plugin. The toolkit ships a Codex plugin (under `plugins/travel-hacking-toolkit/`) that bundles the MCP config so Codex users get the same out-of-the-box experience as the other two tools. `setup.sh` wires this up automatically when you select the Codex option.
 
