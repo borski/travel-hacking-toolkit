@@ -4,7 +4,6 @@ description: Fast REST API flight search via ignav.com. Cash prices, booking lin
 category: flights
 summary: Fast REST API cash prices. Market selection for arbitrage.
 api_key: Ignav (1,000 free)
-allowed-tools: Bash(curl *)
 ---
 
 # Flight Search via Ignav API

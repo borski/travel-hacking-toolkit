@@ -5,7 +5,7 @@ category: hotels
 summary: TicketsAtWork (EBG) corporate-perks portal. Hotels, theme park tickets, attractions, live events. Often beats portals by 10-30%.
 api_key: None (requires TaW account + Patchright)
 docker_image: ghcr.io/borski/ticketsatwork
-allowed-tools: Bash(docker *), Bash(python3 *)
+allowed-tools: Bash(python3 skills/ticketsatwork/scripts/search_hotels.py *), Bash(python3 skills/ticketsatwork/scripts/browse_tickets.py *), Bash(python3 skills/ticketsatwork/scripts/search_cars.py *), Bash(python3 scripts/search_hotels.py *), Bash(python3 scripts/browse_tickets.py *), Bash(python3 scripts/search_cars.py *), Bash(docker run --rm -e TAW_USER -e TAW_PASS ghcr.io/borski/ticketsatwork *), Bash(docker pull ghcr.io/borski/ticketsatwork:latest)
 ---
 
 # TicketsAtWork

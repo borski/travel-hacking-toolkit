@@ -4,7 +4,7 @@ description: Search Bilt Rewards travel portal for cash and Bilt Points pricing 
 category: portals
 summary: Bilt Rewards travel portal. Flight search works unauthenticated and returns Southwest. 1.25 cpp on Bilt Points. Hotel endpoints went behind auth in Nov 2026.
 api_key: None for flights. Hotels require an authenticated session (not supported).
-allowed-tools: Bash(curl *), Bash(jq *)
+allowed-tools: Bash(jq *)
 ---
 
 # Bilt Travel Portal Search

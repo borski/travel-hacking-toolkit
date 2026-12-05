@@ -4,7 +4,6 @@ description: Real-time GDS flight search via Duffel API. Accurate per-fare-class
 category: flights
 summary: Primary cash prices. Real GDS per-fare-class data.
 api_key: Duffel
-allowed-tools: Bash(curl *)
 ---
 
 # Duffel Flights

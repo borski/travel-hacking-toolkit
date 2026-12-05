@@ -5,7 +5,7 @@ category: flights
 summary: SW fare classes, points pricing, Companion Pass. Change flight price drop monitor.
 api_key: None (requires Patchright)
 docker_image: ghcr.io/borski/sw-fares
-allowed-tools: Bash(python3 *), Bash(docker *)
+allowed-tools: Bash(python3 skills/southwest/scripts/search_fares.py *), Bash(python3 skills/southwest/scripts/check_change.py *), Bash(python3 skills/southwest/scripts/monitor.py *), Bash(python3 scripts/search_fares.py *), Bash(python3 scripts/check_change.py *), Bash(python3 scripts/monitor.py *), Bash(docker run --rm ghcr.io/borski/sw-fares *), Bash(docker run --rm -e SW_USERNAME -e SW_PASSWORD ghcr.io/borski/sw-fares *), Bash(docker pull ghcr.io/borski/sw-fares:latest)
 ---
 
 # Southwest Airlines Search
