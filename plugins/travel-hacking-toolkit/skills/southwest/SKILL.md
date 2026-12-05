@@ -18,6 +18,8 @@ Search southwest.com via Patchright (undetected Playwright fork). This is the on
 
 **Must run headed (headless=False).** SW detects headless browsers even with Patchright. On macOS, a Chrome window briefly appears and closes. For background operation with no popup, use Docker:
 
+> **Consider pinning this image before giving it credentials.** `ghcr.io/borski/sw-fares:latest` is a mutable tag and receives your Southwest (`SW_USERNAME`/`SW_PASSWORD`, for the `change` commands) credentials. Pin it to a reviewed `@sha256:` digest or build it locally (see the README section "Pinning Docker images"). Pinned or locally built commands are not pre-approved, so they will ask for permission.
+
 ```bash
 # Search new flights (default, no login needed)
 docker run --rm ghcr.io/borski/sw-fares --origin SJC --dest DEN --depart 2026-05-15

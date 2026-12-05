@@ -48,6 +48,8 @@ The visible "Sign in / Register" UI requires modal interactions that Patchright 
 
 ## Docker Usage
 
+> **Consider pinning this image before giving it credentials.** `ghcr.io/borski/ticketsatwork:latest` is a mutable tag and receives your TicketsAtWork (`TAW_USER`/`TAW_PASS`) credentials. Pin it to a reviewed `@sha256:` digest or build it locally (see the README section "Pinning Docker images"). Pinned or locally built commands are not pre-approved, so they will ask for permission.
+
 ```bash
 docker pull ghcr.io/borski/ticketsatwork:latest
 
