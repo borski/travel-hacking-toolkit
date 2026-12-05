@@ -14,6 +14,8 @@ Before sending ANY response, run this check:
 
 **If you have already written a question offering to do something, you have failed.** Do NOT send it. Delete the question, execute the action, and include the results instead.
 
+**One exception: credentialed logins.** Do not start a login that uses the user's bank or loyalty password (`chase-travel`, `amex-travel`, `american-airlines`, `southwest` change/list, `ticketsatwork`) without the user asking for that portal in this conversation. These logins can send 2FA texts or emails and pass passwords to Docker images. Ask once, in one line, and wait for a yes before running it.
+
 Banned patterns (if any of these appear in your draft, it fails the gate):
 - "Want me to check...?"
 - "Should I look up...?"
