@@ -109,7 +109,7 @@ Contrast: a separate Emirates award at 72,500 Skywards miles via Capital One (4:
 
 ### Step 4: Compare Against Valuations
 
-Load valuations from `points-valuations.json`:
+Load valuations from `points-valuations.json`. Valuations have an as-of date. Run `python3 scripts/data_status.py age data/points-valuations.json` first, show that as-of date with any cpp figure, and pass on its "MAY BE OUT OF DATE" warning when present (see the points-valuations skill's Staleness Check). Never adjust the numbers from memory.
 
 ```bash
 jq -r '.credit_card_points.chase_ultimate_rewards | "Chase UR: floor \(.floor)cpp, ceiling \(.ceiling)cpp"' data/points-valuations.json

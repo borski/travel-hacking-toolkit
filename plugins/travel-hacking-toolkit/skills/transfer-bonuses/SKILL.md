@@ -13,7 +13,7 @@ Authoritative reference for current credit card transfer bonuses. Reads from `da
 
 The data file is a snapshot; bonuses commonly end on month-end dates between refreshes. On 2026-07-07 the file listed 7 "active" bonuses of which 5 had ended a week earlier — an agent quoting the file raw would have priced a Chase→Marriott transfer at 1.55x when the real ratio was 1.0. So, mechanically, every time:
 
-1. Get today's date.
+1. Get today's date. The quickest way to do steps 1-2: `python3 scripts/data_status.py bonuses` (offline). It prints only the bonuses whose `end_date_inclusive` is today or later, the IDs of any past-dated entries, and a `data_age.message` line with the file's as-of date and a "MAY BE OUT OF DATE" warning when it is past its 7-day limit. Quote that line with any bonus you cite. `--sweep` moves past-dated entries to `expired_recently` in the file (the weekly job runs this too).
 2. For each bonus you're about to cite, compare `end_date_inclusive` to today. **Past-dated = expired, regardless of which array it sits in.** Never present an expired bonus as available.
 3. If any `active_bonuses` entry is past-dated, or `_meta.last_updated` is more than 7 days old, refresh first: `python3 scripts/refresh-transfer-bonuses.py` (use `--dry-run` to preview). Then re-read the file.
 4. If the refresh fails (source layout changed, offline), present the bonus WITH its end date and staleness caveat: "the file shows +30% through 2026-07-14, last verified <date> — confirm on the issuer's transfer page before moving points."

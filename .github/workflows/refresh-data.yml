@@ -35,6 +35,12 @@ jobs:
         continue-on-error: true
         run: python3 scripts/refresh-transfer-bonuses.py
 
+      # Offline and always safe: moves any bonus whose own end date has passed
+      # out of active_bonuses, so a failed scrape cannot leave ended bonuses
+      # listed as active. Does not touch _meta.last_updated.
+      - name: Move past-dated transfer bonuses to expired_recently
+        run: python3 scripts/data_status.py bonuses --sweep
+
       - name: Refresh hotel property data (FHR / THC / Chase Edit KML)
         id: hotel_data
         continue-on-error: true
