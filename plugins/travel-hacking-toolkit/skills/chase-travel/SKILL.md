@@ -91,6 +91,8 @@ Capture network traffic during a manual search. Useful for debugging or discover
 python3 scripts/record_search.py
 ```
 
+Captures and the results screenshot go to `$CHASE_CAPTURE_DIR` (default `~/.cache/chase-travel`, created 0700; files 0600), not `/tmp`. Cookie, authorization, session and CSRF header values are replaced with `[REDACTED]`, but response bodies can still contain account details: delete the folder when you are done. Saved login cookies (`cookies.json` next to the profile) are also written 0600.
+
 ## 2FA Flow
 
 Chase uses SMS **or** mobile-app push for 2FA (some accounts offer only push). On first login, you must complete 2FA manually. After that, device trust persists (2FA skipped on subsequent runs from the same profile). The script auto-detects which method the account offers and takes the matching path.

@@ -66,19 +66,37 @@ def get_cookie_path():
     return os.path.join(os.path.dirname(profile), "cookies.json")
 
 
+def write_private_json(path, data):
+    """Write JSON readable only by the owner (0600), whatever the umask.
+
+    os.open sets the mode on create; fchmod also tightens an existing file.
+    """
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, mode=0o700, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    if hasattr(os, "fchmod"):
+        os.fchmod(fd, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(data, f, indent=2, default=str)
+
+
 def save_cookies(context, path):
     cookies = context.cookies()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
-        json.dump(cookies, f, indent=2)
+    write_private_json(path, cookies)
     print(f"Saved {len(cookies)} cookies to {path}", file=sys.stderr)
 
 
 def inject_cookies(context, path):
     if not os.path.exists(path):
         return False
-    with open(path) as f:
-        cookies = json.load(f)
+    try:
+        with open(path) as f:
+            cookies = json.load(f)
+    except (OSError, ValueError) as e:
+        # e.g. a root-owned 0600 file written by the Docker container
+        print(f"Could not read saved cookies at {path} ({e}); logging in fresh", file=sys.stderr)
+        return False
     if not cookies:
         return False
     amex_cookies = [
