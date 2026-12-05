@@ -20,9 +20,14 @@ Layer assignment:
 Output schema is preserved from the existing JSON files so the rest of the
 toolkit keeps working without changes.
 
+Fail-closed: nothing is written if any program parses to zero properties or
+drops below MIN_RATIO_OF_EXISTING of the count in the current file. The script
+then exits nonzero and every data file stays as it was.
+
 Usage:
   python3 scripts/refresh-hotel-data.py            # write data/*.json files
   python3 scripts/refresh-hotel-data.py --dry-run  # show counts, write nothing
+  python3 scripts/refresh-hotel-data.py --force    # allow a large drop (never zero)
 """
 
 from __future__ import annotations
@@ -44,6 +49,17 @@ NS = {"kml": "http://www.opengis.net/kml/2.2"}
 
 FHR_THC_URL = "https://www.google.com/maps/d/kml?mid=1HygPCP9ghtDptTNnpUpd_C507Mq_Fhec&forcekml=1"
 CHASE_URL = "https://www.google.com/maps/d/kml?mid=1Ickidw1Z6ACres9EnbM2CmPObYsuijM&forcekml=1"
+
+FHR_FILE = "fhr-properties.json"
+THC_FILE = "thc-properties.json"
+CHASE_EDIT_FILE = "chase-edit-properties.json"
+
+# Refuse to write when a program's new count falls below this share of the
+# count already on disk. A renamed My Maps layer or an empty KML looks like a
+# collapse, not a real change; real churn is a few percent a week.
+MIN_RATIO_OF_EXISTING = 0.5
+
+EXIT_GUARD_REFUSED = 6
 
 
 def fetch(url: str) -> bytes:
@@ -168,7 +184,8 @@ def parse_kml(xml_bytes: bytes) -> dict[str, list[dict[str, Any]]]:
     return folders
 
 
-def write_fhr_thc(folders: dict[str, list[dict[str, Any]]], dry_run: bool) -> tuple[int, int]:
+def build_fhr_thc(folders: dict[str, list[dict[str, Any]]]) -> dict[str, dict[str, Any]]:
+    """Return {filename: payload} for the FHR and THC files. Writes nothing."""
     today = date.today().isoformat()
 
     # Folder names from Scott's Google My Maps. We match loosely so renames
@@ -213,14 +230,11 @@ def write_fhr_thc(folders: dict[str, list[dict[str, Any]]], dry_run: bool) -> tu
         "properties": thc_records,
     }
 
-    if not dry_run:
-        (DATA_DIR / "fhr-properties.json").write_text(json.dumps(fhr_payload, indent=2) + "\n")
-        (DATA_DIR / "thc-properties.json").write_text(json.dumps(thc_payload, indent=2) + "\n")
-
-    return len(fhr_records), len(thc_records)
+    return {FHR_FILE: fhr_payload, THC_FILE: thc_payload}
 
 
-def write_chase_edit(folders: dict[str, list[dict[str, Any]]], dry_run: bool) -> int:
+def build_chase_edit(folders: dict[str, list[dict[str, Any]]]) -> dict[str, dict[str, Any]]:
+    """Return {filename: payload} for the Chase Edit file. Writes nothing."""
     today = date.today().isoformat()
 
     all_records: list[dict[str, Any]] = []
@@ -256,15 +270,85 @@ def write_chase_edit(folders: dict[str, list[dict[str, Any]]], dry_run: bool) ->
         "properties": final,
     }
 
-    if not dry_run:
-        (DATA_DIR / "chase-edit-properties.json").write_text(json.dumps(payload, indent=2) + "\n")
+    return {CHASE_EDIT_FILE: payload}
 
-    return len(final)
+
+def existing_count(path: Path) -> int | None:
+    """Count properties in the file on disk, or None if it is missing or unreadable."""
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    properties = data.get("properties") if isinstance(data, dict) else None
+    return len(properties) if isinstance(properties, list) else None
+
+
+def guard_problems(new_count: int, old_count: int | None, force: bool) -> str | None:
+    """Return why a write must be refused, or None if it is safe."""
+    if new_count == 0:
+        return "parsed 0 properties (layer renamed or KML empty?)"
+    if force or not old_count:
+        return None
+    if new_count < old_count * MIN_RATIO_OF_EXISTING:
+        return (
+            f"parsed {new_count} properties but the current file has {old_count} "
+            f"(below {MIN_RATIO_OF_EXISTING:.0%})"
+        )
+    return None
+
+
+def refresh(
+    fhr_thc_folders: dict[str, list[dict[str, Any]]],
+    chase_folders: dict[str, list[dict[str, Any]]],
+    data_dir: Path = DATA_DIR,
+    dry_run: bool = False,
+    force: bool = False,
+) -> int:
+    """Build all payloads, check every count, then write all files or none.
+
+    Returns a process exit code: 0 on success, EXIT_GUARD_REFUSED if any
+    program failed the guard (no file is written in that case).
+    """
+    payloads = {**build_fhr_thc(fhr_thc_folders), **build_chase_edit(chase_folders)}
+
+    problems = []
+    for filename, payload in payloads.items():
+        new_count = len(payload["properties"])
+        old_count = existing_count(data_dir / filename)
+        print(f"{filename}: {new_count} (current file: {old_count if old_count is not None else 'none'})")
+        problem = guard_problems(new_count, old_count, force)
+        if problem:
+            problems.append(f"{filename}: {problem}")
+
+    if problems:
+        print("FATAL: refusing to write hotel data; existing files left untouched.", file=sys.stderr)
+        for problem in problems:
+            print(f"  - {problem}", file=sys.stderr)
+        print(
+            "Check the source KML layer names. If a large drop is real, rerun with --force "
+            "(zero is never written).",
+            file=sys.stderr,
+        )
+        return EXIT_GUARD_REFUSED
+
+    if dry_run:
+        print("(dry-run, no files written)")
+        return 0
+
+    for filename, payload in payloads.items():
+        (data_dir / filename).write_text(json.dumps(payload, indent=2) + "\n")
+    print(f"Wrote: {', '.join(f'data/{name}' for name in payloads)}")
+    return 0
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dry-run", action="store_true", help="show counts but do not write files")
+    ap.add_argument(
+        "--force",
+        action="store_true",
+        help=f"write even if a count drops below {MIN_RATIO_OF_EXISTING:.0%} of the current file (zero is still refused)",
+    )
     args = ap.parse_args()
 
     print(f"Fetching FHR/THC KML...", flush=True)
@@ -283,18 +367,8 @@ def main() -> int:
     chase_folders = parse_kml(chase_xml)
     print(f"  folders: {sorted(chase_folders.keys())}")
 
-    fhr_count, thc_count = write_fhr_thc(fhr_thc_folders, args.dry_run)
-    chase_count = write_chase_edit(chase_folders, args.dry_run)
-
     print()
-    print(f"FHR    : {fhr_count}")
-    print(f"THC    : {thc_count}")
-    print(f"Chase Edit: {chase_count}")
-    if args.dry_run:
-        print("(dry-run, no files written)")
-    else:
-        print(f"Wrote: data/fhr-properties.json, data/thc-properties.json, data/chase-edit-properties.json")
-    return 0
+    return refresh(fhr_thc_folders, chase_folders, DATA_DIR, dry_run=args.dry_run, force=args.force)
 
 
 if __name__ == "__main__":
