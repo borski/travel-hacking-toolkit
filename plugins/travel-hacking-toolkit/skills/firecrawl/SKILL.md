@@ -39,8 +39,9 @@ The result is at `.data.alexandria[0].data`. Request and provider errors come ba
 ## 1. Turn a place or hotel name into Agoda ids
 
 ```bash
+FIRECRAWL_AUTH="Authorization: Bearer $FIRECRAWL_API_KEY"
 curl -s https://api.firecrawl.dev/v2/scrape \
-  -H "Authorization: Bearer $FIRECRAWL_API_KEY" \
+  -H "$FIRECRAWL_AUTH" \
   -H "Content-Type: application/json" \
   -d '{
     "origin": "travel-hacking-toolkit",
@@ -57,8 +58,9 @@ curl -s https://api.firecrawl.dev/v2/scrape \
 ## 2. Search a city for exact dates
 
 ```bash
+FIRECRAWL_AUTH="Authorization: Bearer $FIRECRAWL_API_KEY"
 curl -s https://api.firecrawl.dev/v2/scrape \
-  -H "Authorization: Bearer $FIRECRAWL_API_KEY" \
+  -H "$FIRECRAWL_AUTH" \
   -H "Content-Type: application/json" \
   -d '{
     "origin": "travel-hacking-toolkit",
@@ -92,8 +94,9 @@ Watch for:
 The step to run before a points-vs-cash decision. Every room type with its refundable and non-refundable offers, tax-inclusive totals, breakfast, and cancellation terms.
 
 ```bash
+FIRECRAWL_AUTH="Authorization: Bearer $FIRECRAWL_API_KEY"
 curl -s https://api.firecrawl.dev/v2/scrape \
-  -H "Authorization: Bearer $FIRECRAWL_API_KEY" \
+  -H "$FIRECRAWL_AUTH" \
   -H "Content-Type: application/json" \
   -d '{
     "origin": "travel-hacking-toolkit",
@@ -108,8 +111,9 @@ curl -s https://api.firecrawl.dev/v2/scrape \
 ## 4. Guest reviews and category grades
 
 ```bash
+FIRECRAWL_AUTH="Authorization: Bearer $FIRECRAWL_API_KEY"
 curl -s https://api.firecrawl.dev/v2/scrape \
-  -H "Authorization: Bearer $FIRECRAWL_API_KEY" \
+  -H "$FIRECRAWL_AUTH" \
   -H "Content-Type: application/json" \
   -d '{
     "origin": "travel-hacking-toolkit",
