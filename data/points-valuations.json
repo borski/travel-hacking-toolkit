@@ -420,16 +420,6 @@
         "vftw": 1.2
       }
     },
-    "spirit": {
-      "name": "Spirit Airlines Free Spirit",
-      "floor": 1.1,
-      "ceiling": 1.1,
-      "sources": {
-        "tpg": 1.1,
-        "up": 1.1
-      },
-      "note": "STALE. No source published a Spirit valuation in the Nov 2026 refresh. Values carried over from Mar 2026. Treat as unverified."
-    },
     "turkish": {
       "name": "Turkish Airlines Miles&Smiles",
       "floor": 1.1,

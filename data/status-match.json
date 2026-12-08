@@ -453,14 +453,6 @@
         "confidence": "LIKELY",
         "last_verified": "2026-04-29"
       },
-      "spirit": {
-        "program": "Spirit Airlines Free Spirit",
-        "category": "airline",
-        "subdomain": "https://spirit.statusmatch.com/",
-        "fees_summary": "Application fees apply, displayed during application.",
-        "confidence": "LIKELY",
-        "last_verified": "2026-04-29"
-      },
       "emirates_skywards": {
         "program": "Emirates Skywards",
         "category": "airline",

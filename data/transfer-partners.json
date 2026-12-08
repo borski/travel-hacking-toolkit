@@ -30,8 +30,7 @@
       "southwest": { "program": "Southwest Rapid Rewards", "ratio": 1.0 },
       "jal": { "program": "Japan Airlines Mileage Bank", "ratio": 1.0 },
       "qatar": { "program": "Qatar Airways Privilege Club", "ratio": 1.0 },
-      "etihad": { "program": "Etihad Guest", "ratio": 1.0 },
-      "spirit": { "program": "Spirit Free Spirit", "ratio": 1.0 }
+      "etihad": { "program": "Etihad Guest", "ratio": 1.0 }
     },
     "hotels": {
       "hilton": { "program": "Hilton Honors", "ratio": 1.0 },
