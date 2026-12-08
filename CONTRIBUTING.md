@@ -10,7 +10,7 @@ Thanks for the interest. This guide covers the patterns the toolkit expects so y
 4. Run `bash scripts/run-unit-tests.sh` (offline unit tests; CI runs both)
 5. Open a PR with a clear description
 
-That's the short version. The rest of this doc explains the *why* behind the patterns and the gotchas that have bitten contributors before.
+That's the short version. The rest of this doc explains the *why* behind the patterns and the gotchas that have bitten contributors before. For the architecture and design principles (what each layer is, data freshness, confidence labels, fixing a bug at every layer), read [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
 
 ## What Belongs in the Toolkit
 

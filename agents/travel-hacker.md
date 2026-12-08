@@ -168,6 +168,8 @@ If a curl command returns HTML instead of JSON, or you get auth errors, the env 
 
 ## After Modifying the Toolkit
 
+Read `docs/DEVELOPMENT.md` before changing skills, data, scripts, or this file. It covers the architecture (what's generated, the agent mirror, the skills symlinks), data freshness rules, and how to fix a bug at every layer.
+
 If you change skills, CLAUDE.md, or MCP config, run `bash scripts/smoke-test.sh` from the repo root. It checks setup script syntax, skill frontmatter, CLAUDE.md size, and verifies each of codex, claude, and opencode start cleanly and pick the right skills for a real travel question. Use `--quick` for static checks only when iterating fast, full test before pushing.
 
 ## Important Notes

@@ -4,6 +4,11 @@
 .env.bak
 .claude/settings.local.json
 
+# Personal overlay: wallet, earn stack, private preferences. Never commit.
+# Copy data/*.example.json to data/*.local.json and edit that.
+*.local.json
+CLAUDE.local.md
+
 # Dependencies
 node_modules/
 
