@@ -342,7 +342,7 @@ These skills require an external account or API key signup. See [`.env.example`]
 | `rapidapi` | RapidAPI | [rapidapi.com](https://rapidapi.com) | Marketplace; subscribe to Booking.com Live + Google Flights Live. |
 | `serpapi` | SerpAPI | [serpapi.com](https://serpapi.com) | Google Flights, Google Hotels, Travel Explore. |
 | `tripadvisor` | TripAdvisor | [www.tripadvisor.com/developers](https://www.tripadvisor.com/developers) | Hotel/restaurant/attraction data via Terra API. 1K free calls, then pay-as-you-go. |
-| `firecrawl` | Firecrawl | [www.firecrawl.dev/?utm_source=travel-hacking-toolkit&utm_medium=integration](https://www.firecrawl.dev/?utm_source=travel-hacking-toolkit&utm_medium=integration) | Agoda hotel rates and reviews via Firecrawl Alexandria. Free plan with 1,000 credits a month. |
+| `firecrawl` | Firecrawl | [www.firecrawl.dev/](https://www.firecrawl.dev/) | Agoda hotel rates and reviews via Firecrawl Alexandria. Free plan with 1,000 credits a month. |
 | `awardwallet` | AwardWallet | [business.awardwallet.com](https://business.awardwallet.com) | Loyalty program balance aggregator. Business tier required. |
 | `ticketsatwork` | TicketsAtWork | [www.ticketsatwork.com](https://www.ticketsatwork.com) | Corporate-perks portal. Account requires employer affiliation. Same credentials work for Working Advantage, Plum, Beneplace (shared EBG backend). |
 | `scandinavia-transit` | Trafiklab (Sweden) | [www.trafiklab.se](https://www.trafiklab.se) | Sweden transit. Free API key. 30,000 calls/month. |

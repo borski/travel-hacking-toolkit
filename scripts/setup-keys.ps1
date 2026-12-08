@@ -138,7 +138,7 @@ if ($more -match '^[Yy]') {
     Prompt-Key 'RAPIDAPI_KEY'    'Booking.com Live + Google Flights Live as fallback sources.' 'https://rapidapi.com'
     Prompt-Key 'LITEAPI_API_KEY' 'Hotel rate inventory via LiteAPI MCP.' 'https://liteapi.travel'
     Prompt-Key 'TRIPADVISOR_API_KEY' 'Hotel ratings, reviews, and rankings (Terra API).' 'https://www.tripadvisor.com/developers (1K free calls, then pay-as-you-go)'
-    Prompt-Key 'FIRECRAWL_API_KEY' 'Agoda room-level hotel rates and guest reviews.' 'https://www.firecrawl.dev/?utm_source=travel-hacking-toolkit&utm_medium=integration (free plan, 1,000 credits/month)'
+    Prompt-Key 'FIRECRAWL_API_KEY' 'Agoda room-level hotel rates and guest reviews.' 'https://www.firecrawl.dev/ (free plan, 1,000 credits/month)'
 }
 
 # --- Tier 3 ---

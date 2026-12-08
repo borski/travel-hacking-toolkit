@@ -9,9 +9,9 @@ license: MIT
 
 # Firecrawl Skill
 
-Agoda hotel search through [Firecrawl Alexandria](https://alexandria.firecrawl.dev/agoda-com?utm_source=travel-hacking-toolkit&utm_medium=integration), a catalog of structured data providers called through the Firecrawl API. Every call is read-only. Nothing here books, holds, or signs in.
+Agoda hotel search through [Firecrawl Alexandria](https://alexandria.firecrawl.dev/agoda-com), a catalog of structured data providers called through the Firecrawl API. Every call is read-only. Nothing here books, holds, or signs in.
 
-**Source:** [firecrawl.dev](https://www.firecrawl.dev/?utm_source=travel-hacking-toolkit&utm_medium=integration). The free plan includes 1,000 credits a month, about 200 calls. A hotel comparison (suggest plus search) spends about 10 credits.
+**Source:** [firecrawl.dev](https://www.firecrawl.dev/). The free plan includes 1,000 credits a month, about 200 calls. A hotel comparison (suggest plus search) spends about 10 credits.
 
 ## Authentication
 
@@ -125,7 +125,7 @@ curl -s https://api.firecrawl.dev/v2/scrape \
 
 ## Firecrawl MCP
 
-If the [Firecrawl MCP server](https://docs.firecrawl.dev/mcp-server?utm_source=travel-hacking-toolkit&utm_medium=integration) is connected, its `firecrawl_scrape` tool takes the same `alexandria` object and returns the same data. The curl calls above need no extra setup.
+If the [Firecrawl MCP server](https://docs.firecrawl.dev/mcp-server) is connected, its `firecrawl_scrape` tool takes the same `alexandria` object and returns the same data. The curl calls above need no extra setup.
 
 ## When to Use
 
