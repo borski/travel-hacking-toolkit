@@ -127,10 +127,11 @@ Write-Host "Which AI coding tool do you use?"
 Write-Host "  1) OpenCode"
 Write-Host "  2) Claude Code"
 Write-Host "  3) Codex"
-Write-Host "  4) All"
+Write-Host "  4) Antigravity"
+Write-Host "  5) All"
 Write-Host ""
-$ToolChoice = Read-Host "Choice [1-4]"
-if ($ToolChoice -notin @('1', '2', '3', '4')) {
+$ToolChoice = Read-Host "Choice [1-5]"
+if ($ToolChoice -notin @('1', '2', '3', '4', '5')) {
     Write-Host "Invalid choice. Exiting." -ForegroundColor Red
     exit 1
 }
@@ -138,15 +139,18 @@ if ($ToolChoice -notin @('1', '2', '3', '4')) {
 $UseOpenCode = $false
 $UseClaude   = $false
 $UseCodex    = $false
+$UseAntigravity = $false
 
 switch ($ToolChoice) {
     '1' { $UseOpenCode = $true }
     '2' { $UseClaude   = $true }
     '3' { $UseCodex    = $true }
-    '4' {
+    '4' { $UseAntigravity = $true }
+    '5' {
         $UseOpenCode = $true
         $UseClaude   = $true
         $UseCodex    = $true
+        $UseAntigravity = $true
     }
 }
 
@@ -169,6 +173,12 @@ function Setup-ApiKeys {
     if ($UseClaude) {
         Write-Host "  Claude Code reads API keys from your PowerShell profile environment, not from a config file."
         Write-Host "  Use scripts\setup-keys.ps1 after this finishes (or run /travel-hacker:getting-started inside Claude Code)."
+    }
+
+    if ($UseAntigravity) {
+        Write-Host "  Antigravity skills read API keys from your environment too. Use scripts\setup-keys.ps1."
+        Write-Host "  LiteAPI is the exception: Antigravity MCP configs don't expand environment variables,"
+        Write-Host "  so its server ships disabled. See the README's Antigravity section to add it with your key."
     }
 
     Write-Host ""
@@ -454,6 +464,34 @@ with open(path, "w", encoding="utf-8") as f:
     Write-Host "  Launch Codex from this repo after editing .env"
 }
 
+# --- Antigravity plugin install (optional) ---
+# Antigravity reads .agents\ (skills, mcp_config.json) and AGENTS.md from this
+# clone with no install. Installing the plugin as well makes the toolkit
+# available in every workspace. `agy plugin install` copies the folder, so
+# rerun it after pulling updates.
+function Offer-AntigravityPlugin {
+    Write-Host ""
+    Write-Host "Antigravity loads the toolkit from this directory with no install."
+    if (-not (Has-Command 'agy')) {
+        Write-Host "  agy not found on PATH. To use the toolkit in every workspace later, run:"
+        Write-Host "    agy plugin install `"$RepoDir`""
+        return
+    }
+    $agChoice = Read-Host "Also install it as an Antigravity plugin (available in any workspace)? [y/N]"
+    if ($agChoice -match '^[Yy]$') {
+        $agyCmd = (Get-Command 'agy').Source
+        $result = Invoke-Native -FilePath $agyCmd -Arguments @('plugin', 'install', "`"$RepoDir`"")
+        if ($result.Output) { Write-Host ($result.Output.Trim()) }
+        if ($result.ExitCode -eq 0) {
+            Write-Host "  Installed. Rerun 'agy plugin install `"$RepoDir`"' after pulling updates."
+        } else {
+            Write-Host "  agy plugin install failed. Check: agy plugin validate `"$RepoDir`"" -ForegroundColor Yellow
+        }
+    } else {
+        Write-Host "  Skipped."
+    }
+}
+
 # --- Run ---
 Setup-ApiKeys
 Install-AtlasDeps
@@ -461,6 +499,10 @@ Install-OptionalTools
 
 if ($UseCodex) {
     Install-CodexPlugin
+}
+
+if ($UseAntigravity) {
+    Offer-AntigravityPlugin
 }
 
 if ($UseOpenCode -or $UseClaude) {
@@ -481,15 +523,18 @@ if ($UseClaude) {
 if ($UseCodex) {
     Write-Host "  Codex:       codex"
 }
+if ($UseAntigravity) {
+    Write-Host "  Antigravity: agy (or open this folder in the Antigravity App or IDE)"
+}
 
 Write-Host ""
 
 if ($UseOpenCode -or $UseCodex) {
     Write-Host "Add your API keys:  edit .env"
 }
-if ($UseClaude) {
-    Write-Host "Add your API keys:  set them in your PowerShell profile (`$PROFILE),"
-    Write-Host "                    or run /travel-hacker:getting-started inside Claude Code."
+if ($UseClaude -or $UseAntigravity) {
+    Write-Host "Add your API keys:  set them in your PowerShell profile (`$PROFILE)"
+    Write-Host "                    with scripts\setup-keys.ps1, or run /travel-hacker:getting-started."
 }
 
 Write-Host ""

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 #
-# Smoke test the toolkit across all three supported AI coding tools.
+# Smoke test the toolkit across all supported AI coding tools.
 # Run this after any change to skills, CLAUDE.md, or MCP config.
 #
 # What it checks (static):
 #   1. setup.sh, setup-keys.sh, setup.ps1, setup-keys.ps1 syntax/structure
-#   2. Every skill has valid frontmatter (name + description)
-#   3. CLAUDE.md is under the 40k threshold that triggers Claude Code's warning
+#   2. Every skill has valid frontmatter (name + description), and every
+#      SKILL.md body fits Antigravity's 24,000-byte load limit
+#   3. CLAUDE.md is under the 40k threshold that triggers Claude Code's warning,
+#      and CLAUDE.md / rules/AGENTS.md fit Antigravity's 24,000-byte rule cap
 #   4. All Docker images exist on ghcr.io (and are pullable without auth)
 #   5. Data files within their declared TTL (staleness WARNS, does not fail;
 #      a missing _meta or unparseable date still fails)
@@ -14,16 +16,19 @@
 #   7. Claude plugin manifest + marketplace.json validate via `claude plugin validate`
 #  7b. Agent Plugins v1 package (root plugin.json + mcp.json) for Hermes Agent:
 #      static shape checks, plus `hermes plugins validate` when hermes is on PATH
-#   8. agents/travel-hacker.md is in sync with CLAUDE.md and has required frontmatter
+#   8. agents/travel-hacker.md and rules/AGENTS.md are in sync with CLAUDE.md
 #   9. Plugin components are present (skills/, .mcp.json valid JSON)
-#  10. All scripts/*.py compile and scripts/*.sh parse; all data/*.json valid JSON
-#  11. No expired transfer bonus is still marked active (WARNS)
+#  10. Antigravity plugin: .antigravity-plugin/plugin.json, mcp_config.json,
+#      .agents/mcp_config.json, rules/AGENTS.md, plus `agy plugin validate`
+#      when agy is on PATH
+#  11. All scripts/*.py compile and scripts/*.sh parse; all data/*.json valid JSON
+#  12. No expired transfer bonus is still marked active (WARNS)
 #
 # On macOS without `timeout`, coreutils' gtimeout or a perl shim is used
 # automatically (see the timeout shim near the top).
 #
 # What it checks (agent invocations, slower):
-#   - Each agent (codex, claude, opencode) starts cleanly from the toolkit
+#   - Each agent (codex, claude, opencode, antigravity) starts cleanly from the toolkit
 #   - Each agent picks reasonable skills for a real travel question
 #
 # Usage:
@@ -31,7 +36,7 @@
 #   bash scripts/smoke-test.sh --quick      # skip the slower agent invocations
 #   bash scripts/smoke-test.sh --agents     # only run agent invocations
 #
-# Requires: codex, claude, opencode CLIs on PATH (any subset is OK; missing
+# Requires: codex, claude, opencode, agy CLIs on PATH (any subset is OK; missing
 # tools are reported but do not fail the script).
 
 set -uo pipefail
@@ -156,6 +161,30 @@ PY
     fail "$bad_skills skills missing required frontmatter"
   fi
 
+  # 3b. SKILL.md body size. Antigravity loads only the first 24,000 bytes of a
+  # skill body (everything after the frontmatter). Move rarely used material to
+  # skills/<name>/references/ instead of letting the tail get cut off.
+  big_skills=$(python3 - <<'PY'
+import glob
+LIMIT = 24000
+for path in sorted(glob.glob('skills/*/SKILL.md')):
+    text = open(path, 'rb').read()
+    body = text
+    if text.startswith(b'---\n'):
+        end = text.find(b'\n---\n', 4)
+        if end != -1:
+            body = text[end + 5:]
+    if len(body) > LIMIT:
+        print(f'{path} body is {len(body)} bytes')
+PY
+)
+  if [ -z "$big_skills" ]; then
+    ok "all SKILL.md bodies fit Antigravity's 24,000-byte limit"
+  else
+    fail "SKILL.md bodies over 24,000 bytes (Antigravity truncates them; move detail to references/)"
+    printf '%s\n' "$big_skills" | sed 's/^/      /'
+  fi
+
   # 4. CLAUDE.md size (Claude Code warns above 40,000 chars)
   size=$(wc -c < CLAUDE.md | xargs)
   if [ "$size" -lt 40000 ]; then
@@ -163,6 +192,26 @@ PY
   else
     fail "CLAUDE.md size ($size chars, exceeds 40k - will warn in Claude Code)"
   fi
+
+  # 4b. Antigravity truncates any single rule file over 24,000 bytes. CLAUDE.md
+  # is the workspace rule (via the AGENTS.md symlink) and rules/AGENTS.md is the
+  # plugin rule, so both must fit. Warn once they pass 95% of the cap.
+  AG_RULE_CAP=24000
+  AG_RULE_WARN=22800
+  for rule_file in CLAUDE.md rules/AGENTS.md; do
+    if [ ! -f "$rule_file" ]; then
+      fail "$rule_file missing (run: bash scripts/sync-agent.sh)"
+      continue
+    fi
+    rule_bytes=$(wc -c < "$rule_file" | xargs)
+    if [ "$rule_bytes" -gt "$AG_RULE_CAP" ]; then
+      fail "$rule_file is $rule_bytes bytes, over Antigravity's $AG_RULE_CAP-byte rule cap (it gets truncated)"
+    elif [ "$rule_bytes" -gt "$AG_RULE_WARN" ]; then
+      warn "$rule_file is $rule_bytes bytes, close to Antigravity's $AG_RULE_CAP-byte rule cap"
+    else
+      ok "$rule_file size ($rule_bytes bytes, under Antigravity's $AG_RULE_CAP-byte rule cap)"
+    fi
+  done
 
   # 5. Docker images exist on ghcr (manifest inspect needs no pull)
   if command -v docker >/dev/null 2>&1; then
@@ -338,11 +387,30 @@ PY
       else
         fail "agents/travel-hacker.md is missing required frontmatter fields: ${missing_fields[*]}"
       fi
+      # Antigravity loads agents/ too and skips an agent whose model isn't one
+      # of its tiers. Claude Code accepts `inherit`, so that is the shared value.
+      agent_model=$(awk '/^---$/{c++; next} c==1 && /^model:/{sub(/^model:[[:space:]]*/, ""); print; exit}' agents/travel-hacker.md)
+      case "$agent_model" in
+        inherit|flash_lite|flash|pro) ok "agents/travel-hacker.md model ($agent_model) loads in Antigravity" ;;
+        *) fail "agents/travel-hacker.md model '$agent_model' is not an Antigravity tier (inherit|flash_lite|flash|pro); Antigravity skips the agent" ;;
+      esac
     else
       fail "agents/travel-hacker.md drifted from CLAUDE.md (run: bash scripts/sync-agent.sh)"
     fi
   else
     fail "agents/travel-hacker.md missing (run: bash scripts/sync-agent.sh)"
+  fi
+
+  # 9b. rules/AGENTS.md (Antigravity plugin rule) is CLAUDE.md minus frontmatter
+  if bash scripts/sync-agent.sh --check >/tmp/sync-agent-check.out 2>&1; then
+    if head -1 rules/AGENTS.md | grep -q '^---$'; then
+      fail "rules/AGENTS.md starts with frontmatter; Antigravity would inject it as text (run: bash scripts/sync-agent.sh)"
+    else
+      ok "rules/AGENTS.md in sync with CLAUDE.md (frontmatter stripped)"
+    fi
+  else
+    fail "rules/AGENTS.md or agents/travel-hacker.md drifted from CLAUDE.md (run: bash scripts/sync-agent.sh)"
+    sed 's/^/      /' /tmp/sync-agent-check.out | head -5
   fi
 
   # 10. Plugin component discovery: skills/, .mcp.json present and parseable
@@ -363,12 +431,140 @@ PY
   fi
 
   # 10b. Airbnb MCP server must be pinned (npx runs it with the user's env)
-  if grep -q "mcp-server-airbnb@latest" .mcp.json plugins/travel-hacking-toolkit/.mcp.json opencode.json mcp.json 2>/dev/null; then
+  MCP_CONFIGS=".mcp.json plugins/travel-hacking-toolkit/.mcp.json opencode.json mcp.json mcp_config.json .agents/mcp_config.json"
+  if grep -q "mcp-server-airbnb@latest" $MCP_CONFIGS 2>/dev/null; then
     fail "MCP: @openbnb/mcp-server-airbnb is unpinned (@latest); pin an exact version"
-  elif grep -q "PIN_EXACT_VERSION" .mcp.json plugins/travel-hacking-toolkit/.mcp.json opencode.json mcp.json 2>/dev/null; then
+  elif grep -q "PIN_EXACT_VERSION" $MCP_CONFIGS 2>/dev/null; then
     warn "MCP: Airbnb server version placeholder not filled in; it will not start until pinned (README: Pinning the Airbnb MCP server)"
   else
     ok "MCP: Airbnb server pinned to an exact version"
+  fi
+
+  # 10c. Antigravity plugin + workspace config (static, no agy needed)
+  if ag_out=$(python3 - <<'PY' 2>&1
+import json, re, sys
+
+errors = []
+
+def load(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except Exception as e:
+        errors.append(f'{path}: {e}')
+        return None
+
+# Keys allowed by https://antigravity.google/schemas/v1/plugin.json
+# (additionalProperties: false).
+ALLOWED = {
+    '$schema', 'name', 'displayName', 'display_name', 'description', 'version',
+    'disabled', 'logo', 'suggestedPrompts', 'suggested_prompts', 'skills',
+    'author', 'homepage', 'repository', 'license', 'keywords', 'extensions',
+}
+manifest = load('.antigravity-plugin/plugin.json')
+claude = load('.claude-plugin/plugin.json')
+if manifest is not None:
+    extra = sorted(set(manifest) - ALLOWED)
+    if extra:
+        errors.append(f'.antigravity-plugin/plugin.json: keys not in the Antigravity schema: {extra}')
+    if manifest.get('$schema') != 'https://antigravity.google/schemas/v1/plugin.json':
+        errors.append('.antigravity-plugin/plugin.json: $schema must be https://antigravity.google/schemas/v1/plugin.json')
+    if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', manifest.get('name', '')):
+        errors.append('.antigravity-plugin/plugin.json: name must be lowercase kebab-case')
+    if claude is not None:
+        for key in ('name', 'version'):
+            if manifest.get(key) != claude.get(key):
+                errors.append(f'.antigravity-plugin/plugin.json: {key} {manifest.get(key)!r} != .claude-plugin/plugin.json {claude.get(key)!r}')
+    prompts = manifest.get('suggestedPrompts', [])
+    if not prompts or len(prompts) > 3 or not all(isinstance(p, str) and p.strip() for p in prompts):
+        errors.append('.antigravity-plugin/plugin.json: suggestedPrompts needs 1 to 3 non-empty strings')
+    for key in ('displayName', 'description', 'author', 'license'):
+        if not manifest.get(key):
+            errors.append(f'.antigravity-plugin/plugin.json: missing {key}')
+
+claude_mcp = load('.mcp.json')
+ag_raw = {}
+for path in ('mcp_config.json', '.agents/mcp_config.json'):
+    try:
+        with open(path, 'rb') as f:
+            ag_raw[path] = f.read()
+    except OSError as e:
+        errors.append(f'{path}: {e}')
+    cfg = load(path)
+    if cfg is None:
+        continue
+    servers = cfg.get('mcpServers', {})
+    if claude_mcp is not None and set(servers) != set(claude_mcp.get('mcpServers', {})):
+        errors.append(f'{path}: servers {sorted(servers)} != .mcp.json {sorted(claude_mcp["mcpServers"])}')
+    for name, entry in servers.items():
+        if not (entry.get('serverUrl') or entry.get('url') or entry.get('command')):
+            errors.append(f'{path}: server {name} needs serverUrl or command')
+        if 'type' in entry or 'httpUrl' in entry:
+            errors.append(f'{path}: server {name} uses a key Antigravity ignores (type/httpUrl)')
+        if 'variables' in entry:
+            errors.append(f'{path}: server {name} declares variables, which leaves the whole plugin off until filled in')
+        # Antigravity MCP configs don't expand environment variables.
+        refs = re.findall(r'\$\{([^}]+)\}', json.dumps(entry))
+        bad = [r for r in refs if r not in ('PLUGIN_ROOT', 'PLUGIN_DATA')]
+        if bad:
+            errors.append(f'{path}: server {name} references {bad}; Antigravity passes these through literally')
+if len(ag_raw) == 2 and ag_raw['mcp_config.json'] != ag_raw['.agents/mcp_config.json']:
+    errors.append('.agents/mcp_config.json differs from mcp_config.json (keep them identical)')
+
+if errors:
+    print('\n'.join(errors))
+    sys.exit(1)
+PY
+); then
+    ok "Antigravity: plugin.json matches the schema, mcp_config.json and .agents/mcp_config.json agree with .mcp.json"
+  else
+    fail "Antigravity plugin or MCP config problems"
+    printf '%s\n' "$ag_out" | sed 's/^/      /'
+  fi
+
+  # 10d. `agy plugin validate` (real loader). Multi-tool warnings that the
+  # Antigravity docs call expected are allowed: .mcp.json / mcp.json (Claude
+  # Code's file), root AGENTS.md (workspace rule for every tool), and a root
+  # plugin.json shadowed by .antigravity-plugin/plugin.json. Any error or any
+  # other warning fails. See antigravity.google/docs/build-plugins
+  # ("Warnings in multi-tool repositories").
+  if command -v agy >/dev/null 2>&1; then
+    timeout 120 agy plugin validate --json . >/tmp/agy-validate.json 2>/tmp/agy-validate.err
+    rc=$?
+    if [ "$rc" -eq 124 ]; then
+      skip "agy plugin validate timed out"
+    elif agy_summary=$(python3 - /tmp/agy-validate.json <<'PY' 2>&1
+import json, sys
+try:
+    report = json.load(open(sys.argv[1]))
+except Exception as e:
+    print(f'could not parse agy output: {e}')
+    sys.exit(1)
+manifest = report.get('manifest')
+allowed = {'.mcp.json', 'mcp.json', 'AGENTS.md'}
+bad = [
+    f for f in report.get('findings', [])
+    if f.get('severity') == 'error'
+    or (f.get('severity') == 'warning'
+        and f.get('file') not in allowed
+        and not (f.get('file') == 'plugin.json' and manifest != 'plugin.json'))
+]
+for f in bad:
+    print(f"{f.get('severity')}: {f.get('file')}: {f.get('message')}")
+c = report.get('components', {})
+if not bad:
+    print(f"{c.get('skills', 0)} skills, {c.get('mcpServers', 0)} MCP servers, {c.get('rules', 0)} rule, {c.get('agents', 0)} agent")
+sys.exit(1 if bad else 0)
+PY
+); then
+      ok "agy plugin validate: 0 errors, only expected multi-tool warnings ($agy_summary)"
+    else
+      fail "agy plugin validate reported problems"
+      printf '%s\n' "$agy_summary" | sed 's/^/      /'
+      sed 's/^/      /' /tmp/agy-validate.err | head -5
+    fi
+  else
+    skip "agy CLI not installed (skipping Antigravity plugin validation)"
   fi
 
   # 11. All Python scripts compile
@@ -505,6 +701,7 @@ else
   test_agent codex     codex     codex exec
   test_agent claude    claude    claude --plugin-dir "$REPO_DIR" -p
   test_agent opencode  opencode  opencode run
+  test_agent antigravity agy     agy -p
 fi
 
 echo ""

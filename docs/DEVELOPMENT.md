@@ -6,23 +6,24 @@ How the toolkit is built, the conventions that hold it together, and how to reas
 
 ## What this repo is
 
-There's no application here. The product is **prompt-ware** that runs inside three agent runtimes: OpenCode, Claude Code and Codex.
+There's no application here. The product is **prompt-ware** that runs inside several agent runtimes: OpenCode, Claude Code, Codex and Antigravity, plus Hermes Agent through the Agent Plugins package.
 
 | Layer | Location | What it is |
 |-------|----------|------------|
 | Runtime prompt | `CLAUDE.md` | The agent's mindset, proactive behaviors and output rules. Source of truth for every runtime. |
-| Runtime aliases | `AGENTS.md` (symlink to `CLAUDE.md`) | OpenCode and Codex read `AGENTS.md` as project instructions. Never edit the symlink, edit `CLAUDE.md`. |
-| Plugin agent mirror | `agents/travel-hacker.md` | Byte-for-byte copy of `CLAUDE.md` for the Claude Code plugin. Plugin agents must be real files, so symlinks don't work. Regenerate with `bash scripts/sync-agent.sh`. |
+| Runtime aliases | `AGENTS.md` (symlink to `CLAUDE.md`) | OpenCode, Codex and Antigravity (in a clone) read `AGENTS.md` as project instructions. Never edit the symlink, edit `CLAUDE.md`. |
+| Plugin agent mirror | `agents/travel-hacker.md` | Byte-for-byte copy of `CLAUDE.md` for the Claude Code plugin. Antigravity loads it too, so its `model` must stay `inherit`. Plugin agents must be real files, so symlinks don't work. Regenerate with `bash scripts/sync-agent.sh`. |
+| Plugin rule mirror | `rules/AGENTS.md` | `CLAUDE.md` with the frontmatter stripped, for the Antigravity plugin (plugins load rules only from `rules/`, and `AGENTS.md` takes no frontmatter). `bash scripts/sync-agent.sh` writes it along with the agent mirror. |
 | Skills | `plugins/travel-hacking-toolkit/skills/*/SKILL.md` | On-demand knowledge modules. This is the real directory. Root `skills/` is a symlink to it, and `.claude/skills`, `.opencode/skills` and `.agents/skills` are symlinks to `skills/`. Create files in the real directory once. |
 | Skill metadata | `scripts/skill-meta.tsv` | Source of truth for the managed frontmatter fields (`category`, `summary`, `api_key`, `docker_image`). `scripts/sync-skill-frontmatter.py` writes them into each `SKILL.md`. |
 | Reference data | `data/*.json` | Cached facts with freshness metadata. The agent reads these instead of re-deriving stable facts. |
 | Personal overlay | `data/*.local.json`, `CLAUDE.local.md` | One user's wallet, boosters and preferences. Gitignored. Never commit them and never copy their contents into shared files. Shipped `data/*.example.json` files show the shape. |
 | Scripts | `scripts/` | Deterministic math and lookups (`calc_distance.py`, `data_status.py`, `best-card.py`), scrapers (`refresh-*.py`, `statusmatcher.py`), infrastructure (`smoke-test.sh`, `gen-skill-tables.sh`, `sync-agent.sh`). |
 | Unit tests | `scripts/tests/`, `skills/*/tests/` | Offline `unittest` suites. `bash scripts/run-unit-tests.sh` runs all of them. |
-| MCP config | `opencode.json`, `.mcp.json`, `plugins/travel-hacking-toolkit/.mcp.json` | One file per runtime (OpenCode, Claude Code, Codex plugin). A server change goes into all three. |
-| Plugin manifests | `.claude-plugin/`, `.agents/plugins/`, `plugins/travel-hacking-toolkit/.codex-plugin/` | Claude Code and Codex install paths. The Claude manifest descriptions state the skill count. |
+| MCP config | `opencode.json`, `.mcp.json`, `plugins/travel-hacking-toolkit/.mcp.json`, `mcp.json`, `mcp_config.json`, `.agents/mcp_config.json` | One file per runtime (OpenCode, Claude Code, Codex plugin, Hermes, Antigravity plugin, Antigravity clone). The two Antigravity files are identical. A server change goes into all of them. Hermes and Antigravity don't expand `${VAR}`, so LiteAPI is left out of `mcp.json` and ships disabled in the Antigravity files. |
+| Plugin manifests | `.claude-plugin/`, `.agents/plugins/`, `plugins/travel-hacking-toolkit/.codex-plugin/`, `plugin.json`, `.antigravity-plugin/plugin.json` | Claude Code, Codex, Hermes and Antigravity install paths. The Claude and Antigravity manifest descriptions state the skill count. `.antigravity-plugin/plugin.json` takes precedence over the root `plugin.json` in Antigravity. |
 | Generated docs | Skill tables in `README.md` and `llms.txt` | Generated from skill frontmatter by `bash scripts/gen-skill-tables.sh`. Never hand-edit between the `BEGIN`/`END` markers. |
-| Git hook | `scripts/hooks/pre-commit` | Re-syncs the agent mirror when `CLAUDE.md` is staged. `bash scripts/install-hooks.sh` installs it, and `setup.sh` runs that for you. |
+| Git hook | `scripts/hooks/pre-commit` | Re-syncs the agent and rule mirrors when `CLAUDE.md` is staged. `bash scripts/install-hooks.sh` installs it, and `setup.sh` runs that for you. |
 | CI | `.github/workflows/` | `smoke-test.yml` runs the quick smoke test and the unit tests on every PR. `refresh-data.yml` refreshes the scriptable data files weekly. |
 
 ## Design principles
@@ -56,7 +57,8 @@ Data entries carry `VERIFIED`, `LIKELY` or `UNVERIFIED` and a source. VERIFIED m
 
 - Frontmatter needs `name` (matches the directory), `description` and the managed fields from `scripts/skill-meta.tsv`. The description is how auto-loading works, so pack it with literal trigger phrases.
 - No colons, quotes or backticks in frontmatter values. OpenCode's parser breaks on them, and `sync-skill-frontmatter.py` refuses them.
-- After adding or renaming a skill, or editing a summary: update the TSV, run `python3 scripts/sync-skill-frontmatter.py`, then `bash scripts/gen-skill-tables.sh`. Update the skill count in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
+- After adding or renaming a skill, or editing a summary: update the TSV, run `python3 scripts/sync-skill-frontmatter.py`, then `bash scripts/gen-skill-tables.sh`. Update the skill count in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `.antigravity-plugin/plugin.json`.
+- Keep each `SKILL.md` body (everything after the frontmatter) at or under 24,000 bytes. Antigravity drops the rest, and the smoke test fails on it. Move rarely needed material to `skills/<name>/references/` and point to it, as `seats-aero` does.
 - Write skills as ordered decision sequences ("run these steps in order, each can end the analysis"), not essays. A smaller model executes numbered gates reliably and improvises badly from prose.
 - Negative knowledge is as valuable as positive. "These programs do NOT allow stopovers" stops the agent from inventing the happy path.
 - Only reference tools the toolkit ships. A skill that calls an MCP server or script that isn't in this repo fails for every other user.
@@ -64,8 +66,8 @@ Data entries carry `VERIFIED`, `LIKELY` or `UNVERIFIED` and a source. VERIFIED m
 
 ### CLAUDE.md
 
-- It's the runtime prompt for all three tools. Keep it under 40k characters (the smoke test enforces this). Deep knowledge goes in skills. `CLAUDE.md` holds orientation, proactive triggers and pointers.
-- It starts with YAML frontmatter, which the plugin agent mirror needs. After any edit, run `bash scripts/sync-agent.sh` and commit both files together. The pre-commit hook does this for you once installed.
+- It's the runtime prompt for every tool. Keep it under 24,000 bytes, Antigravity's per-file rule cap, which is tighter than Claude Code's 40k-character warning (the smoke test enforces both and warns past 22,800 bytes). Deep knowledge goes in skills. `CLAUDE.md` holds orientation, proactive triggers and pointers.
+- It starts with YAML frontmatter, which the plugin agent mirror needs. After any edit, run `bash scripts/sync-agent.sh` and commit all three files (`CLAUDE.md`, `agents/travel-hacker.md`, `rules/AGENTS.md`) together. The pre-commit hook does this for you once installed.
 
 ### Scripts
 
@@ -87,9 +89,9 @@ Use the same shape for any bug. Patch the instance, then ask which convention or
 
 ## Testing
 
-- `bash scripts/smoke-test.sh --quick` runs the static checks: setup script syntax, skill frontmatter, `CLAUDE.md` size, data freshness, table drift, plugin manifests, agent mirror sync, Python compile, `bash -n` and JSON validity. Run it after every change. It's fast.
+- `bash scripts/smoke-test.sh --quick` runs the static checks: setup script syntax, skill frontmatter, `CLAUDE.md` size, data freshness, table drift, plugin manifests, agent and rule mirror sync, the Antigravity manifest and MCP files (plus `agy plugin validate` when `agy` is installed), Python compile, `bash -n` and JSON validity. Run it after every change. It's fast.
 - `bash scripts/run-unit-tests.sh` runs every offline unit test suite. CI runs it next to the quick smoke test.
-- `bash scripts/smoke-test.sh` (full) also starts codex, claude and opencode with a real travel question and checks that each picks sensible skills. Missing CLIs are skipped. Run it before opening a PR.
+- `bash scripts/smoke-test.sh` (full) also starts codex, claude, opencode and agy with a real travel question and checks that each picks sensible skills. Missing CLIs are skipped. Run it before opening a PR.
 
 ## Where the earn side lives
 
