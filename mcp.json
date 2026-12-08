@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "skiplagged": {
+      "type": "streamable-http",
+      "url": "https://mcp.skiplagged.com/mcp"
+    },
+    "kiwi": {
+      "type": "streamable-http",
+      "url": "https://mcp.kiwi.com"
+    },
+    "trivago": {
+      "type": "streamable-http",
+      "url": "https://mcp.trivago.com/mcp"
+    },
+    "ferryhopper": {
+      "type": "streamable-http",
+      "url": "https://mcp.ferryhopper.com/mcp"
+    },
+    "airbnb": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@openbnb/mcp-server-airbnb@0.3.0"]
+    },
+    "seats-aero": {
+      "type": "streamable-http",
+      "url": "https://seats.aero/mcp"
+    }
+  }
+}
