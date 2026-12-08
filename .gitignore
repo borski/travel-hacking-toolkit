@@ -24,3 +24,6 @@ Thumbs.db
 
 # Trip logs (trip-log skill) — local only
 trips/logs/
+
+# statusmatcher.py cache (scripts/statusmatcher.py), never commit fetched pages
+.cache/

@@ -140,7 +140,7 @@ If break-even is under 1 year of typical travel, recommend. If over 2-3 years (a
 
 ### Step 5: Cross-check via community database
 
-For grants/denials in the past 6 months, point at [statusmatcher.com](https://statusmatcher.com/). Useful for confirming the program is currently accepting matches and what proof is being accepted.
+For grants and denials in the past 6 to 12 months, load the [`status-matcher`](../status-matcher/SKILL.md) skill. It reads [statusmatcher.com](https://statusmatcher.com/) live (`python3 scripts/statusmatcher.py --to <program>` or `--from <program>=<tier>`) and shows whether the program is currently granting matches, from which tiers, and what proof worked. Those reports are crowdsourced and UNVERIFIED. They support a recommendation from this skill. They never replace the published rules above.
 
 ## Output Format
 
@@ -194,6 +194,7 @@ jq '[.direct_matches.airlines, .direct_matches.hotels, .paid_concierge.programs]
 
 ## Cross-References
 
+- [`status-matcher`](../status-matcher/SKILL.md): live crowdsourced match reports from statusmatcher.com. Finds which programs recently matched the status the user holds. This skill then applies the rules.
 - [`points-valuations`](../points-valuations/SKILL.md) — when computing whether elite status changes the CPP math (lounge value, upgrade probability, free bag fees saved)
 - [`trip-calculator`](../trip-calculator/SKILL.md) — for the fee/value math on Path 2 paid concierge matches: is the application fee less than the value of the perks across the user's expected travel pattern?
 - [`booking-guidance`](../booking-guidance/SKILL.md) — once you have status, how to actually use it for booking
