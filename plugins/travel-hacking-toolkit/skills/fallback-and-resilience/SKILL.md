@@ -53,7 +53,8 @@ Several APIs in the toolkit enforce IP allowlists on the developer key. If you s
 | API | Error Signature | Whitelist Page |
 |---|---|---|
 | AwardWallet | `{"error": "access_denied", "code": "IP_DENIED"}` | https://business.awardwallet.com/profile/api |
-| TripAdvisor | `User is not authorized to access this resource with an explicit deny` | https://www.tripadvisor.com/developers |
+
+*(Note: Tripadvisor migrated from the legacy Content API to Terra in August 2026. Terra uses `X-API-Key` header auth and package-level endpoint authorization instead of legacy IP allowlists. A `401` "API key has not been found" or `403` "API Key does not have access to endpoint" means you need a Terra API key or package access at https://www.tripadvisor.com/developers.)*
 
 Diagnostic flow when an API call fails with an auth-shaped error on first use:
 

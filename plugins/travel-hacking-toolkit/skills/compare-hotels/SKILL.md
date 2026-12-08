@@ -50,7 +50,7 @@ Run these in parallel where possible. **Never fail silently.**
 
 | Source | Skill/Tool | Speed | What It Finds |
 |--------|------------|-------|---------------|
-| TripAdvisor | `tripadvisor` | ~2s | Ratings, rankings, subratings (location/service/cleanliness), reviews, photos, amenities, awards. 5K calls/month. |
+| TripAdvisor | `tripadvisor` | ~2s | Ratings, rankings, subratings (location/service/cleanliness), reviews, photos, attributes, awards via Terra API (1K free calls, then pay-as-you-go). |
 
 **SerpAPI, Trivago, and LiteAPI are all default.** Always search all three. Only add RapidAPI if the user asks for Booking.com specifically. Use TripAdvisor for quality data (ratings, rankings, reviews) to complement pricing from other sources.
 

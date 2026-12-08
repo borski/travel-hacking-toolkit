@@ -194,8 +194,8 @@ case "$more" in
       "Hotel rate inventory via LiteAPI MCP." \
       "https://liteapi.travel"
     prompt_key TRIPADVISOR_API_KEY \
-      "Hotel ratings, reviews, and rankings." \
-      "https://tripadvisor-content-api.readme.io (5K calls/mo free)"
+      "Hotel ratings, reviews, and rankings (Terra API)." \
+      "https://www.tripadvisor.com/developers (1K free calls, then pay-as-you-go)"
     ;;
 esac
 
