@@ -1,6 +1,6 @@
 ---
 name: transfer-partners
-description: Credit card to loyalty program transfer ratios. Cross-references seats.aero award prices with transfer ratios to find the cheapest path from UR, MR, TYP, Capital One, or Bilt to any mileage program.
+description: Credit card to loyalty program transfer ratios. Cross-references seats.aero award prices with transfer ratios to find the cheapest path from UR, MR, TYP, Capital One, Bilt, Wells Fargo or Rove to any mileage program, including card-tier ratios (Chase to Hyatt) and scheduled ratio changes (Bilt to Hyatt in 2027).
 category: loyalty
 summary: Cheapest transfer path from credit card points to mileage programs.
 api_key: None (local data)
@@ -8,7 +8,7 @@ api_key: None (local data)
 
 # Transfer Partner Optimizer
 
-Given award flight prices (from seats.aero or manual input) and your transferable point balances, find the cheapest path to book.
+Given award flight prices (from seats.aero or manual input) and your transferable point balances, find the cheapest path to book. Covers Chase UR, Amex MR, Citi TY, Capital One, Bilt, Wells Fargo and Rove Miles.
 
 **No API key needed.** Uses local JSON data files.
 
@@ -46,27 +46,36 @@ Seats.aero source names map to `transfer-partners.json` keys:
 | Seats.aero Source | Transfer Partner Key | Programs That Transfer In |
 |-------------------|---------------------|---------------------------|
 | `united` | `united` | Chase UR (1:1), Bilt (1:1) |
-| `aeroplan` | `aeroplan` | Chase UR (1:1), Amex MR (1:1), Bilt (1:1), Capital One (1:1) |
-| `flyingblue` | `flying_blue` | Chase UR (1:1), Amex MR (1:1), Bilt (1:1), Capital One (1:1), Citi TY (1:1), Wells Fargo (1:1) |
-| `american` | `american` | Citi TY (1:1) |
+| `aeroplan` | `aeroplan` | Chase UR (1:1), Amex MR (1:1), Bilt (1:1), Capital One (1:1), Rove (1:1) |
+| `flyingblue` | `flying_blue` | Chase UR (1:1), Amex MR (1:1), Bilt (1:1), Capital One (1:1), Citi TY (1:1), Wells Fargo (1:1), Rove (1:1) |
+| `american` | `american` | Citi TY (1:1 premium cards, 1:0.7 no-fee cards) |
 | `alaska` | `alaska_hawaiian` | Bilt (1:1) |
-| `virginatlantic` | `virgin_atlantic` | Chase UR (1:1), Amex MR (1:1), Bilt (1:1), Citi TY (1:1), Wells Fargo (1:1 via Virgin Red) |
+| `virginatlantic` | `virgin_atlantic` | Chase UR (1:1), Amex MR (1:1), Bilt (1:1), Citi TY (1:1), Rove (1:1), Capital One and Wells Fargo (1:1 via Virgin Red) |
 | `delta` | `delta` | Amex MR (1:1) |
 | `emirates` | `emirates` | Bilt (1:1), Amex MR (5:4), Capital One (4:3), Citi TY (5:4) |
-| `etihad` | `etihad` | Bilt (1:1), Capital One (1:1), Citi TY (1:1) |
+| `etihad` | `etihad` | Bilt (1:1), Capital One (1:1), Citi TY (1:1), Rove (1:1) |
 | `singapore` | `singapore` | Chase UR (1:1), Amex MR (1:1), Capital One (1:1), Citi TY (1:1) |
-| `jetblue` | `jetblue` | Chase UR (1:1), Citi TY (1:1), Wells Fargo (1:1), Amex MR (250:200), Capital One (5:3) |
-| `qatar` | `qatar` | Amex MR (1:1), Bilt (1:1), Capital One (1:1), Citi TY (1:1) |
-| `turkish` | `turkish` | Bilt (1:1), Capital One (1:1), Citi TY (1:1) |
-| `eurobonus` | (no direct transfer) | N/A |
-| `aeromexico` | `aeromexico` | Amex MR (1:1.6), Capital One (1:1), Citi TY (1:1) |
+| `jetblue` | `jetblue` | Chase UR (1:1), Bilt (1:1), Citi TY (1:1), Wells Fargo (1:1), Rove (1:1), Amex MR (250:200), Capital One (5:3) |
+| `qatar` | `qatar` | Amex MR (1:1), Bilt (1:1), Capital One (1:1), Citi TY (1:1), Rove (1:1) |
+| `turkish` | `turkish` | Bilt (1:1), Capital One (1:1), Citi TY (1:1), Rove (1:1) |
+| `qantas` | `qantas` | Chase UR (1:1), Amex MR (1:1), Capital One (1:1), Citi TY (1:1), Rove (1:1) |
+| `eurobonus` | `sas` | Rove (1:1) |
+| `aeromexico` | `aeromexico` | Amex MR (1:1.6), Capital One (1:1), Rove (1:1). Citi ended 2026-01-25. |
 | `smiles` | (no direct transfer) | N/A |
-| `finnair` | `finnair` | Capital One (1:1) |
-| `lufthansa` | (no direct transfer) | N/A |
+| `finnair` | `finnair` | Capital One (1:1), Rove (1:1) |
+| `lufthansa` | `lufthansa` | Rove (1:1) |
 | `ethiopian` | (no direct transfer) | N/A |
 | `saudia` | (no direct transfer) | N/A |
 
 Programs with "no direct transfer" can only be booked by earning miles directly or through alliance partner bookings.
+
+### Step 2b: Check card-tier and scheduled ratios
+
+Two fields can change the ratio for a single partner. Read them before Step 3.
+
+- **`ratio_by_card`:** the ratio depends on which card holds the points. `ratio` then holds the lowest rate, so a calculator that only reads `ratio` never overstates the transfer. Today this applies to **Chase UR to World of Hyatt**: 1:1 from Sapphire Reserve and Sapphire Reserve for Business, 4:3 (0.75) from Sapphire Preferred and Ink Business Preferred. Ask which Chase card the user has before quoting a Hyatt transfer, and show the 4:3 math for Preferred holders.
+- **`scheduled_change`:** `{effective_date, ratio}`. Use the new ratio for any transfer made on or after that date. **Bilt to World of Hyatt** is 1:1 through 2026-12-31 and 4:3 (0.75) from 2027-01-01 for every Bilt member. The transfer date counts, not the stay date.
+- **Citi no-fee cards:** `citi_ty` ratios are for premium cards. Strata, Double Cash, Custom Cash and ThankYou Preferred get 70% of them (see `citi_ty._note`).
 
 ### Step 3: Calculate Effective Cost
 
@@ -120,13 +129,15 @@ After the table:
 jq -r '
   to_entries | .[] | select(.key != "_meta") |
   .key as $currency | .value.display_name as $name |
-  (.value.airlines // {}) + (.value.hotels // {}) |
+  (.value.airlines // {}) + (.value.hotels // {}) + (.value.other // {}) |
   to_entries[] | select(.key == "PROGRAM_KEY") |
-  "\($name): \(.value.ratio):1 → \(.value.program)"
+  "\($name): \(.value.ratio):1 → \(.value.program)" +
+  (if .value.ratio_by_card then " (by card: \(.value.ratio_by_card | to_entries | map("\(.key) \(.value)") | join(", ")))" else "" end) +
+  (if .value.scheduled_change then " (becomes \(.value.scheduled_change.ratio) on \(.value.scheduled_change.effective_date))" else "" end)
 ' data/transfer-partners.json
 ```
 
-Replace `PROGRAM_KEY` with the key (e.g., `united`, `aeroplan`, `flying_blue`).
+Replace `PROGRAM_KEY` with the key (e.g., `united`, `aeroplan`, `flying_blue`, `hyatt`).
 
 ### Calculate effective costs for an award
 
@@ -137,11 +148,15 @@ MILES=55000
 jq -r --arg prog "$PROGRAM" --argjson miles $MILES '
   to_entries | .[] | select(.key != "_meta") |
   .key as $currency | .value.display_name as $name |
-  ((.value.airlines // {}) + (.value.hotels // {}))[$prog] // null |
+  ((.value.airlines // {}) + (.value.hotels // {}) + (.value.other // {}))[$prog] // null |
   select(. != null) |
-  "\($name): \(($miles / .ratio) | floor) points (ratio \(.ratio):1)"
+  "\($name): \(($miles / .ratio) | ceil) points (ratio \(.ratio):1)" +
+  (if .ratio_by_card then " | by card: " + (.ratio_by_card | to_entries | map("\(.key) \(($miles / .value) | ceil)") | join(", ")) else "" end) +
+  (if .scheduled_change then " | from \(.scheduled_change.effective_date): \(($miles / .scheduled_change.ratio) | ceil)" else "" end)
 ' data/transfer-partners.json
 ```
+
+Round the result up to the program's transfer increment (usually 1,000) before quoting it.
 
 ### Find cheapest path for multiple award options
 
@@ -155,9 +170,9 @@ echo '[
   .[] | .program as $prog | .miles as $miles |
   ($tp[0] | to_entries | .[] | select(.key != "_meta") |
     .value.display_name as $name |
-    ((.value.airlines // {}) + (.value.hotels // {}))[$prog] // null |
+    ((.value.airlines // {}) + (.value.hotels // {}) + (.value.other // {}))[$prog] // null |
     select(. != null) |
-    {currency: $name, program: $prog, miles: $miles, points_needed: (($miles / .ratio) | floor), ratio: .ratio}
+    {currency: $name, program: $prog, miles: $miles, points_needed: (($miles / .ratio) | ceil), ratio: .ratio, ratio_by_card: .ratio_by_card, scheduled_change: .scheduled_change}
   )
 ' | jq -s 'sort_by(.points_needed)'
 ```
@@ -184,7 +199,7 @@ Instant transfers post within minutes, any day of the week including weekends an
 | Aeroplan | Instant | Any day, via API. |
 | Flying Blue | Instant | Amex and Chase both post instantly. |
 | United MileagePlus | Instant | Chase, Bilt. |
-| Hyatt | Instant | Chase, Bilt. |
+| Hyatt | Instant | Chase, Bilt. Ratio is card-dependent on Chase and drops to 4:3 on Bilt from 2027-01-01 (see Step 2b). |
 | Virgin Atlantic | Instant | Amex/Chase; rarely up to 48h. |
 | BA / Iberia / Aer Lingus Avios | Instant | Pools instantly across the Avios ecosystem. Lowest-risk transfer. |
 | Qatar Avios | Instant | Balance display can lag — re-login to see it. |

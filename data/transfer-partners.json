@@ -1,14 +1,96 @@
 {
   "_meta": {
-    "last_updated": "2026-07-12",
-    "description": "Credit card transfer partners and ratios. Ratio is points_out per 1 point_in. A ratio of 1.0 means 1:1. A ratio of 0.8 means 1000 points becomes 800 miles.",
+    "last_updated": "2026-12-08",
+    "description": "Credit card transfer partners and ratios. Ratio is points_out per 1 point_in. A ratio of 1.0 means 1:1. A ratio of 0.8 means 1000 points becomes 800 miles. When the ratio depends on which card holds the points, `ratio` is the LOWEST ratio any eligible card gets (safe for calculators) and `ratio_by_card` lists each card tier. Read `ratio_by_card` before telling a user a transfer is 1:1. Exception: citi_ty `ratio` values are for premium cards, and its `_note` gives the program-wide no-fee-card rate. A `scheduled_change` object ({effective_date, ratio}) means the ratio changes on that date. Use its ratio for any transfer made on or after effective_date.",
     "sources": [
       "https://www.bfrb.com/credit-card-rewards/bilt-mastercard-rewards",
+      "https://support.biltrewards.com/hc/en-us/articles/19086448638989-Bilt-s-Transfer-Partners",
       "https://www.americanexpress.com/en-us/rewards/membership-rewards/transfer",
       "https://www.chase.com/personal/credit-cards/ultimate-rewards",
-      "https://www.capitalone.com/credit-cards/benefits/travel-transfer-partners/"
+      "https://www.capitalone.com/credit-cards/benefits/travel-transfer-partners/",
+      "https://www.capitalone.com/learn-grow/money-management/venture-miles-transfer-partnerships/",
+      "https://www.thankyou.com/partnerProgramsListing.htm",
+      "https://help.rove.com/articles/216955-transfer-partners",
+      "https://newsroom.wf.com/news-releases/news-details/2026/Wells-Fargo-Welcomes-Wyndham-to-Rewards-Points-Transfer-Program/default.aspx"
     ],
-    "staleness_days": 90
+    "staleness_days": 90,
+    "changes_2026_12_08": [
+      {
+        "change": "chase_ur.hotels.hyatt: 4:3 (0.75) on Sapphire Preferred and Ink Business Preferred (new Preferred accounts from 2026-06-15, existing ones from 2026-10-01). Sapphire Reserve and Sapphire Reserve for Business keep 1:1. Modeled with ratio 0.75 plus ratio_by_card.",
+        "confidence": "LIKELY",
+        "sources": [
+          "https://upgradedpoints.com/news/chase-devalues-hyatt-transfer-ratio-some-cardholders/",
+          "https://thepointsguy.com/credit-cards/hyatt-transfer-changes-sapphire-reserve-or-sapphire-preferred",
+          "https://awardwallet.com/news/chase-ultimate-rewards/hyatt-transfer-ratio-last-call/"
+        ]
+      },
+      {
+        "change": "chase_ur: added Cathay Pacific Asia Miles and Qantas Frequent Flyer at 1:1 (2026-11-18) and Wyndham Rewards at 1:1 (2026-02-25).",
+        "confidence": "Cathay VERIFIED (cathaypacific.com Chase partner page). Qantas and Wyndham LIKELY (multiple secondaries).",
+        "sources": [
+          "https://www.cathaypacific.com/cx/en_US/our-partners/chase.html",
+          "https://frequentmiler.com/chase-has-added-two-new-transfer-partners-cathay-pacific-and-qantas/",
+          "https://thepointsguy.com/news/chase-ultimate-rewards-adds-wyndham-transfer-partner"
+        ]
+      },
+      {
+        "change": "bilt.hotels.hyatt: 1:1 through 2026-12-31, then 4:3 for all Bilt members from 2027-01-01 (scheduled_change). Added JetBlue 1:1, I Prefer 1:2 and Amtrak Guest Rewards 2:1 (new `other` group).",
+        "confidence": "Partner list and ratios VERIFIED (Bilt support page). Hyatt 2027 date LIKELY (Bilt Hyatt partner page notice quoted by several outlets).",
+        "sources": [
+          "https://support.biltrewards.com/hc/en-us/articles/19086448638989-Bilt-s-Transfer-Partners",
+          "https://newsroom.biltrewards.com/jetblue",
+          "https://newsroom.biltrewards.com/amtrak-guest-rewards",
+          "https://awardwallet.com/news/bilt-rewards/hyatt-transfer-rate-devaluation/",
+          "https://thepointsguy.com/news/bilt-hyatt-transfer-devaluation"
+        ]
+      },
+      {
+        "change": "citi_ty: JAL is 1:1 (joined 2026-09-20). Added Copa ConnectMiles 1:1 (2026-10-25). Removed Aeromexico (ended 2026-01-25) and British Airways (no direct Citi to BA transfer exists. Route Avios through Qatar Privilege Club 1:1, then combine). Choice 1:1.5 and I Prefer 1:2 since 2026-04-19.",
+        "confidence": "LIKELY (Citi partner listing plus multiple secondaries)",
+        "sources": [
+          "https://www.thankyou.com/partnerProgramsListing.htm",
+          "https://upgradedpoints.com/news/citi-thankyou-points-copa-airlines-transfers/",
+          "https://yourmileagemayvary.com/2026/10/30/citi-jal-copa-transfer-partners/",
+          "https://frequentmiler.com/citi-thankyou-removing-aeromexico-as-transfer-partner-on-1-25-26/",
+          "https://thepointsguy.com/loyalty-programs/citi-transfer-partners"
+        ]
+      },
+      {
+        "change": "capital_one: added Copa ConnectMiles at 2:1.5 (0.75, 2026-11-02) and Virgin Atlantic via Virgin Red at 1:1.",
+        "confidence": "VERIFIED (Capital One transfer partner guide)",
+        "sources": [
+          "https://www.capitalone.com/learn-grow/money-management/venture-miles-transfer-partnerships/",
+          "https://frequentmiler.com/copa-added-as-new-capital-one-transfer-partner-21-5-30-launch-transfer-bonus/"
+        ]
+      },
+      {
+        "change": "amex_mr: added Leading Hotels of the World Leaders Club at 4:1 (0.25, 2026-07-28).",
+        "confidence": "LIKELY (LHW confirms the partnership, the ratio comes from multiple secondaries)",
+        "sources": [
+          "https://www.lhw.com/trending/american-experess-points-transfer",
+          "https://thepointsguy.com/news/american-express-leading-hotels-of-the-world-transfer-partner"
+        ]
+      },
+      {
+        "change": "wells_fargo: added Wyndham Rewards at 1:2 (2026-04-15).",
+        "confidence": "VERIFIED (Wells Fargo newsroom)",
+        "sources": [
+          "https://newsroom.wf.com/news-releases/news-details/2026/Wells-Fargo-Welcomes-Wyndham-to-Rewards-Points-Transfer-Program/default.aspx"
+        ]
+      },
+      {
+        "change": "rove: new section. 21 airline partners at 1:1 and ALL Accor at 1.5:1, per Rove's help center (last updated 2026-10-15).",
+        "confidence": "VERIFIED (Rove help center)",
+        "sources": [
+          "https://help.rove.com/articles/216955-transfer-partners"
+        ]
+      },
+      {
+        "change": "Not added: Brazil-only Livelo and Esfera, and Amex Netherlands MR (non-US currencies).",
+        "confidence": "n/a",
+        "sources": []
+      }
+    ]
   },
   "bilt": {
     "display_name": "Bilt Rewards",
@@ -30,15 +112,20 @@
       "southwest": { "program": "Southwest Rapid Rewards", "ratio": 1.0 },
       "jal": { "program": "Japan Airlines Mileage Bank", "ratio": 1.0 },
       "qatar": { "program": "Qatar Airways Privilege Club", "ratio": 1.0 },
-      "etihad": { "program": "Etihad Guest", "ratio": 1.0 }
+      "etihad": { "program": "Etihad Guest", "ratio": 1.0 },
+      "jetblue": { "program": "JetBlue TrueBlue", "ratio": 1.0, "note": "Added 2026-10-20" }
     },
     "hotels": {
       "hilton": { "program": "Hilton Honors", "ratio": 1.0 },
       "marriott": { "program": "Marriott Bonvoy", "ratio": 1.0 },
-      "hyatt": { "program": "World of Hyatt", "ratio": 1.0 },
+      "hyatt": { "program": "World of Hyatt", "ratio": 1.0, "note": "1:1 through 2026-12-31. 4:3 (1000 Bilt = 750 Hyatt) for all Bilt members and cards from 2027-01-01. The transfer date counts, not the stay date.", "scheduled_change": { "effective_date": "2027-01-01", "ratio": 0.75 } },
       "ihg": { "program": "IHG One Rewards", "ratio": 1.0 },
       "wyndham": { "program": "Wyndham Rewards", "ratio": 1.0 },
-      "accor": { "program": "Accor Live Limitless", "ratio": 0.667, "note": "3:2 ratio (1500 Bilt = 1000 Accor)" }
+      "accor": { "program": "Accor Live Limitless", "ratio": 0.667, "note": "3:2 ratio (1500 Bilt = 1000 Accor)" },
+      "i_prefer": { "program": "I Prefer Hotel Rewards", "ratio": 2.0, "note": "1:2 (1000 Bilt = 2000 I Prefer). Added 2026-06-22" }
+    },
+    "other": {
+      "amtrak": { "program": "Amtrak Guest Rewards", "ratio": 0.5, "note": "2:1 (2000 Bilt = 1000 Amtrak). Added 2026-09-23" }
     }
   },
   "amex_mr": {
@@ -64,11 +151,13 @@
     "hotels": {
       "choice": { "program": "Choice Privileges", "ratio": 1.0 },
       "hilton": { "program": "Hilton Honors", "ratio": 2.0, "note": "1000 MR = 2000 Hilton" },
-      "marriott": { "program": "Marriott Bonvoy", "ratio": 1.0 }
+      "marriott": { "program": "Marriott Bonvoy", "ratio": 1.0 },
+      "leading_hotels": { "program": "Leading Hotels of the World Leaders Club", "ratio": 0.25, "note": "4:1 (1000 MR = 250 Leaders Club). Added 2026-07-28" }
     }
   },
   "chase_ur": {
     "display_name": "Chase Ultimate Rewards",
+    "_note": "Every partner is 1:1 on every card that transfers Ultimate Rewards except World of Hyatt, which depends on the card. See chase_ur.hotels.hyatt.ratio_by_card.",
     "airlines": {
       "aer_lingus": { "program": "Aer Lingus AerClub", "ratio": 1.0 },
       "aeroplan": { "program": "Air Canada Aeroplan", "ratio": 1.0 },
@@ -79,12 +168,15 @@
       "singapore": { "program": "Singapore KrisFlyer", "ratio": 1.0 },
       "southwest": { "program": "Southwest Rapid Rewards", "ratio": 1.0 },
       "united": { "program": "United MileagePlus", "ratio": 1.0 },
-      "virgin_atlantic": { "program": "Virgin Atlantic Flying Club", "ratio": 1.0 }
+      "virgin_atlantic": { "program": "Virgin Atlantic Flying Club", "ratio": 1.0 },
+      "cathay": { "program": "Cathay Pacific Asia Miles", "ratio": 1.0, "note": "Added 2026-11-18" },
+      "qantas": { "program": "Qantas Frequent Flyer", "ratio": 1.0, "note": "Added 2026-11-18" }
     },
     "hotels": {
       "ihg": { "program": "IHG One Rewards", "ratio": 1.0 },
       "marriott": { "program": "Marriott Bonvoy", "ratio": 1.0 },
-      "hyatt": { "program": "World of Hyatt", "ratio": 1.0 }
+      "hyatt": { "program": "World of Hyatt", "ratio": 0.75, "note": "Card-dependent. 1:1 only from Sapphire Reserve and Sapphire Reserve for Business. 4:3 (1000 UR = 750 Hyatt) from Sapphire Preferred and Ink Business Preferred (new Preferred accounts from 2026-06-15, all from 2026-10-01) and reported for legacy Ink Plus. ratio is the lower rate so calculators never assume 1:1.", "ratio_by_card": { "sapphire_reserve": 1.0, "sapphire_reserve_for_business": 1.0, "sapphire_preferred": 0.75, "ink_business_preferred": 0.75 } },
+      "wyndham": { "program": "Wyndham Rewards", "ratio": 1.0, "note": "Added 2026-02-25" }
     }
   },
   "capital_one": {
@@ -107,7 +199,9 @@
       "singapore": { "program": "Singapore KrisFlyer", "ratio": 1.0, "transfer_time": "instant" },
       "tap": { "program": "TAP Miles&Go", "ratio": 1.0, "transfer_time": "instant" },
       "turkish": { "program": "Turkish Airlines Miles&Smiles", "ratio": 1.0, "transfer_time": "instant" },
-      "virgin_red": { "program": "Virgin Red", "ratio": 1.0, "transfer_time": "instant" }
+      "virgin_red": { "program": "Virgin Red", "ratio": 1.0, "transfer_time": "instant" },
+      "copa": { "program": "Copa ConnectMiles", "ratio": 0.75, "note": "2:1.5 (1000 miles = 750 ConnectMiles). Added 2026-11-02" },
+      "virgin_atlantic": { "program": "Virgin Atlantic Flying Club", "ratio": 1.0, "note": "Via Virgin Red: Capital One transfers to Virgin Red, whose Virgin Points are usable as Virgin Atlantic Flying Club miles at 1:1." }
     },
     "hotels": {
       "accor": { "program": "Accor Live Limitless", "ratio": 0.5, "note": "2:1 ratio", "transfer_time": "two business days" },
@@ -118,18 +212,16 @@
   },
   "citi_ty": {
     "display_name": "Citi ThankYou Points",
-    "_note": "Some partners have worse ratios for 'limited ThankYou points' cards (e.g., Citi Double Cash). The ratios below are for premium cards (Citi Strata Premier, etc.).",
+    "_note": "Ratios below are for premium cards (Citi Strata Elite, Strata Premier, Prestige, AT&T Access More). No-fee cards (Strata, Double Cash, Custom Cash, ThankYou Preferred) get 70% of these ratios (1000 TY = 700 miles on a 1:1 partner) unless the points are first combined onto a premium card. No direct British Airways transfer: move Citi points to Qatar Privilege Club Avios 1:1, then combine into BA, Iberia or Aer Lingus. Aeromexico was removed on 2026-01-25.",
     "airlines": {
       "american": { "program": "American Airlines AAdvantage", "ratio": 1.0, "note": "1:1 for Citi Strata Elite, Strata Premier, Prestige (annual-fee premium cards). 1:0.7 for Citi Strata, Double Cash, Custom Cash, ThankYou Preferred (no/low-annual-fee cards). Citi added AA as a transfer partner in 2024." },
-      "aeromexico": { "program": "Aeromexico Rewards", "ratio": 1.0 },
       "flying_blue": { "program": "Air France/KLM Flying Blue", "ratio": 1.0 },
       "avianca": { "program": "Avianca LifeMiles", "ratio": 1.0 },
-      "british_airways": { "program": "British Airways Executive Club", "ratio": 1.0 },
       "cathay": { "program": "Cathay Pacific Asia Miles", "ratio": 1.0 },
       "emirates": { "program": "Emirates Skywards", "ratio": 0.8, "note": "5:4 ratio (1000 TY = 800 Skywards)" },
       "etihad": { "program": "Etihad Guest", "ratio": 1.0 },
       "eva_air": { "program": "EVA Air Infinity MileageLands", "ratio": 1.0 },
-      "jetblue": { "program": "JetBlue TrueBlue", "ratio": 1.0, "note": "5:4 ratio for limited ThankYou cards" },
+      "jetblue": { "program": "JetBlue TrueBlue", "ratio": 1.0, "note": "1:0.7 for no-fee ThankYou cards" },
       "qantas": { "program": "Qantas Frequent Flyer", "ratio": 1.0 },
       "qatar": { "program": "Qatar Airways Privilege Club", "ratio": 1.0 },
       "singapore": { "program": "Singapore KrisFlyer", "ratio": 1.0 },
@@ -137,14 +229,15 @@
       "turkish": { "program": "Turkish Airlines Miles&Smiles", "ratio": 1.0 },
       "virgin_atlantic": { "program": "Virgin Atlantic Flying Club", "ratio": 1.0 },
       "virgin_red": { "program": "Virgin Red", "ratio": 1.0 },
-      "jal": { "program": "Japan Airlines Mileage Bank", "ratio": 0.75, "note": "4:3 ratio (4000 TY = 3000 JAL miles)" }
+      "jal": { "program": "Japan Airlines Mileage Bank", "ratio": 1.0, "note": "1:1 on premium cards. Added 2026-09-20" },
+      "copa": { "program": "Copa ConnectMiles", "ratio": 1.0, "note": "1:1 on premium cards, 1:0.7 on no-fee cards. Added 2026-10-25" }
     },
     "hotels": {
       "accor": { "program": "Accor Live Limitless", "ratio": 0.5, "note": "2:1 ratio" },
-      "choice": { "program": "Choice Privileges", "ratio": 2.0, "note": "1:2 ratio (1000 TY = 2000 Choice). 2:3 for limited TY cards" },
-      "i_prefer": { "program": "I Prefer Hotel Rewards", "ratio": 4.0, "note": "1:4 ratio (1000 TY = 4000 I Prefer)" },
+      "choice": { "program": "Choice Privileges", "ratio": 1.5, "note": "1:1.5 (1000 TY = 1500 Choice) since 2026-04-19, was 1:2. 1:1.05 for no-fee cards" },
+      "i_prefer": { "program": "I Prefer Hotel Rewards", "ratio": 2.0, "note": "1:2 (1000 TY = 2000 I Prefer) since 2026-04-19, was 1:4" },
       "leading_hotels": { "program": "Leading Hotels of the World Leaders Club", "ratio": 0.2, "note": "5:1 ratio (5000 TY = 1000 Leaders Club)" },
-      "wyndham": { "program": "Wyndham Rewards", "ratio": 1.0, "note": "5:4 for limited ThankYou cards" }
+      "wyndham": { "program": "Wyndham Rewards", "ratio": 1.0, "note": "1:0.7 for no-fee ThankYou cards" }
     }
   },
   "wells_fargo": {
@@ -161,7 +254,38 @@
       "virgin_red": { "program": "Virgin Red", "ratio": 1.0 }
     },
     "hotels": {
-      "choice": { "program": "Choice Privileges", "ratio": 2.0, "note": "1:2 ratio (1000 WF = 2000 Choice)" }
+      "choice": { "program": "Choice Privileges", "ratio": 2.0, "note": "1:2 ratio (1000 WF = 2000 Choice)" },
+      "wyndham": { "program": "Wyndham Rewards", "ratio": 2.0, "note": "1:2 (1000 WF = 2000 Wyndham). Added 2026-04-15" }
+    }
+  },
+  "rove": {
+    "display_name": "Rove Miles",
+    "_note": "Rove Miles are earned through the Rove shopping portal and card-linked offers, not a bank card. All partners are 1:1 except ALL Accor (1.5:1). Rove's help center gives no transfer times or minimums.",
+    "airlines": {
+      "aeroplan": { "program": "Air Canada Aeroplan", "ratio": 1.0 },
+      "flying_blue": { "program": "Air France/KLM Flying Blue", "ratio": 1.0 },
+      "air_india": { "program": "Air India Maharaja Club", "ratio": 1.0 },
+      "aeromexico": { "program": "Aeromexico Rewards", "ratio": 1.0 },
+      "cathay": { "program": "Cathay Pacific Asia Miles", "ratio": 1.0 },
+      "copa": { "program": "Copa ConnectMiles", "ratio": 1.0 },
+      "etihad": { "program": "Etihad Guest", "ratio": 1.0 },
+      "finnair": { "program": "Finnair Plus", "ratio": 1.0 },
+      "frontier": { "program": "Frontier Miles", "ratio": 1.0 },
+      "hainan": { "program": "Hainan Airlines Fortune Wings Club", "ratio": 1.0 },
+      "jetblue": { "program": "JetBlue TrueBlue", "ratio": 1.0 },
+      "lufthansa": { "program": "Lufthansa Miles & More", "ratio": 1.0 },
+      "sas": { "program": "SAS EuroBonus", "ratio": 1.0 },
+      "vietnam": { "program": "Vietnam Airlines Lotusmiles", "ratio": 1.0 },
+      "qantas": { "program": "Qantas Frequent Flyer", "ratio": 1.0 },
+      "qatar": { "program": "Qatar Airways Privilege Club", "ratio": 1.0 },
+      "thai": { "program": "Thai Royal Orchid Plus", "ratio": 1.0 },
+      "turkish": { "program": "Turkish Airlines Miles&Smiles", "ratio": 1.0 },
+      "jal": { "program": "Japan Airlines Mileage Bank", "ratio": 1.0 },
+      "virgin_atlantic": { "program": "Virgin Atlantic Flying Club", "ratio": 1.0 },
+      "virgin_red": { "program": "Virgin Red", "ratio": 1.0 }
+    },
+    "hotels": {
+      "accor": { "program": "Accor Live Limitless", "ratio": 0.667, "note": "1.5:1 (1500 Rove = 1000 Accor)" }
     }
   }
 }
