@@ -18,6 +18,20 @@ Requires `agent-browser` CLI:
 npm install -g agent-browser && agent-browser install
 ```
 
+### Linux ARM64 fallback
+
+If `agent-browser install` can't fetch a Chrome for Testing build for your Linux ARM64 host (older agent-browser versions, or a Chrome version with no `linux-arm64` download), point agent-browser at another Chromium instead. Playwright's bundled Chromium works:
+
+```bash
+pip install playwright && playwright install chromium
+# Find the binary (the chromium-NNNN directory changes with Playwright versions)
+ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome
+# Export it once in your shell rc so every agent-browser call picks it up
+export AGENT_BROWSER_EXECUTABLE_PATH="$(ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | tail -1)"
+```
+
+`agent-browser --executable-path <path> ...` does the same for a single command. If a session was already started with the wrong browser and you see `Chrome exited early` or `requires the chromium snap`, run `agent-browser close --all` and relaunch.
+
 ## When to Use
 
 - User asks to search/find/compare flights or airfare
@@ -176,3 +190,4 @@ Use for multi-city, premium economy, or when the URL path fails. See the google-
 - **Consent popups**: Click "Accept all" or "Reject all" in the snapshot.
 - **URL fast path didn't work**: Fall back to interactive.
 - **Bot detection / CAPTCHA**: Inform user. Do NOT solve CAPTCHAs.
+- **Form loads but results stay blank**: Seen with Playwright's Chromium on Linux (the ARM64 fallback above). The search form, filters and footer render, but the results area is empty, which is Google's bot detection refusing the browser rather than a route with no flights. Don't report "no flights". Fall back to Kiwi or Skiplagged (MCP), `duffel`, `ignav`, or `serpapi` (Google Flights data via SerpAPI's own scraping).
