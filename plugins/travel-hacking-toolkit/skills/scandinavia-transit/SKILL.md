@@ -77,13 +77,15 @@ REST API via Trafiklab. Covers ALL Swedish transit: SJ trains, regional buses, f
 ### Trip Search (Stockholm to Gothenburg)
 
 ```bash
-curl -s "https://api.resrobot.se/v2.1/trip?originId=740000001&destId=740000002&format=json&accessId=$RESROBOT_API_KEY" | jq '[.Trip[] | {start: .LegList.Leg[0].Origin.time, date: .LegList.Leg[0].Origin.date, duration: .duration, legs: [.LegList.Leg[] | {mode: .type, name: .name, from: .Origin.name, to: .Destination.name, depart: .Origin.time, arrive: .Destination.time}]}] | .[0:5]'
+RESROBOT_AUTH="accessId=$RESROBOT_API_KEY"
+curl -s "https://api.resrobot.se/v2.1/trip?originId=740000001&destId=740000002&format=json&$RESROBOT_AUTH" | jq '[.Trip[] | {start: .LegList.Leg[0].Origin.time, date: .LegList.Leg[0].Origin.date, duration: .duration, legs: [.LegList.Leg[] | {mode: .type, name: .name, from: .Origin.name, to: .Destination.name, depart: .Origin.time, arrive: .Destination.time}]}] | .[0:5]'
 ```
 
 ### Find Stop IDs
 
 ```bash
-curl -s "https://api.resrobot.se/v2.1/location.name?input=Stockholm&format=json&accessId=$RESROBOT_API_KEY" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId}] | .[0:5]'
+RESROBOT_AUTH="accessId=$RESROBOT_API_KEY"
+curl -s "https://api.resrobot.se/v2.1/location.name?input=Stockholm&format=json&$RESROBOT_AUTH" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId}] | .[0:5]'
 ```
 
 ### Key Stop IDs
@@ -168,7 +170,8 @@ Trains only = `products=31`. All transit = omit param.
 #### location.name (Search by Name)
 
 ```bash
-curl -s "https://www.rejseplanen.dk/api/location.name?accessId=$REJSEPLANEN_API_KEY&input=København&format=json&type=S" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId, lat: .lat, lon: .lon}] | .[0:10]'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/location.name?$REJSEPLANEN_AUTH&input=København&format=json&type=S" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId, lat: .lat, lon: .lon}] | .[0:10]'
 ```
 
 | Param | Required | Description |
@@ -182,7 +185,8 @@ curl -s "https://www.rejseplanen.dk/api/location.name?accessId=$REJSEPLANEN_API_
 #### location.nearbystops (Stops Near Coordinate)
 
 ```bash
-curl -s "https://www.rejseplanen.dk/api/location.nearbystops?accessId=$REJSEPLANEN_API_KEY&originCoordLat=55.672793&originCoordLong=12.564590&r=500&format=json" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId, dist: .dist}] | .[0:10]'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/location.nearbystops?$REJSEPLANEN_AUTH&originCoordLat=55.672793&originCoordLong=12.564590&r=500&format=json" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId, dist: .dist}] | .[0:10]'
 ```
 
 Requires `originCoordLat`/`originCoordLong`. Optional: `r` (radius, default 1000m), `maxNo`, `type`, `products`.
@@ -214,7 +218,8 @@ Addresses near a coordinate. Reverse geocoding. Requires `originCoordLat`/`origi
 #### trip (Route Planning)
 
 ```bash
-curl -s "https://www.rejseplanen.dk/api/trip?accessId=$REJSEPLANEN_API_KEY&originId=8600626&destId=8600551&date=2026-08-28&time=08:00&format=json&lang=en" | jq '[.TripList.Trip[] | {duration: .duration, legs: [.LegList.Leg[] | {name: .name, type: .type, from: .Origin.name, to: .Destination.name, depTime: .Origin.time, arrTime: .Destination.time, track: .Origin.track}]}] | .[0:3]'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/trip?$REJSEPLANEN_AUTH&originId=8600626&destId=8600551&date=2026-08-28&time=08:00&format=json&lang=en" | jq '[.TripList.Trip[] | {duration: .duration, legs: [.LegList.Leg[] | {name: .name, type: .type, from: .Origin.name, to: .Destination.name, depTime: .Origin.time, arrTime: .Destination.time, track: .Origin.track}]}] | .[0:3]'
 ```
 
 | Param | Required | Description |
@@ -263,7 +268,8 @@ Default duration: 60 minutes.
 #### departureBoard / arrivalBoard
 
 ```bash
-curl -s "https://www.rejseplanen.dk/api/departureBoard?accessId=$REJSEPLANEN_API_KEY&id=8600626&date=2026-08-28&time=08:00&format=json&lang=en" | jq '[.DepartureBoard.Departure[] | {name: .name, time: .time, direction: .direction, track: .track, rtTime: .rtTime}] | .[0:10]'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/departureBoard?$REJSEPLANEN_AUTH&id=8600626&date=2026-08-28&time=08:00&format=json&lang=en" | jq '[.DepartureBoard.Departure[] | {name: .name, time: .time, direction: .direction, track: .track, rtTime: .rtTime}] | .[0:10]'
 ```
 
 Params: `id` (required), `date`, `time`, `duration` (0-1439), `maxJourneys`, `products`, `operators`, `passlist`.
@@ -356,7 +362,8 @@ Real-time disruption messages. Filterable by products, operators, lines, dates, 
 All operators, products, categories. Use to discover operator codes.
 
 ```bash
-curl -s "https://www.rejseplanen.dk/api/datainfo?accessId=$REJSEPLANEN_API_KEY&format=json" | jq '[.DataInfo.operators.Operator[] | {name: .name, id: .id}] | .[0:20]'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/datainfo?$REJSEPLANEN_AUTH&format=json" | jq '[.DataInfo.operators.Operator[] | {name: .name, id: .id}] | .[0:20]'
 ```
 
 #### tti
@@ -416,10 +423,12 @@ curl -s "https://api.entur.io/geocoder/v1/autocomplete?text=Flåm&size=3" \
   -H "ET-Client-Name: $ENTUR_CLIENT_NAME" | jq '[.features[] | {name: .properties.name, id: .properties.id}]'
 
 # Sweden
-curl -s "https://api.resrobot.se/v2.1/location.name?input=Malmö&format=json&accessId=$RESROBOT_API_KEY" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId}] | .[0:5]'
+RESROBOT_AUTH="accessId=$RESROBOT_API_KEY"
+curl -s "https://api.resrobot.se/v2.1/location.name?input=Malmö&format=json&$RESROBOT_AUTH" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId}] | .[0:5]'
 
 # Denmark
-curl -s "https://www.rejseplanen.dk/api/location.name?accessId=$REJSEPLANEN_API_KEY&input=Svendborg&format=json&type=S&lang=en" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId}] | .[0:5]'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/location.name?$REJSEPLANEN_AUTH&input=Svendborg&format=json&type=S&lang=en" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId}] | .[0:5]'
 ```
 
 **Step 3:** Trip search with `date` and `time`. **Step 4 (Denmark):** Add `tariff=1` for pricing.
@@ -427,13 +436,15 @@ curl -s "https://www.rejseplanen.dk/api/location.name?accessId=$REJSEPLANEN_API_
 ### 2. "What trains leave from X?"
 
 ```bash
-curl -s "https://www.rejseplanen.dk/api/departureBoard?accessId=$REJSEPLANEN_API_KEY&id=8600626&duration=120&products=31&format=json&lang=en" | jq '[.DepartureBoard.Departure[] | {time: .time, name: .name, direction: .direction, track: .track}]'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/departureBoard?$REJSEPLANEN_AUTH&id=8600626&duration=120&products=31&format=json&lang=en" | jq '[.DepartureBoard.Departure[] | {time: .time, name: .name, direction: .direction, track: .track}]'
 ```
 
 ### 3. "What's near me?"
 
 ```bash
-curl -s "https://www.rejseplanen.dk/api/location.nearbystops?accessId=$REJSEPLANEN_API_KEY&originCoordLat=55.6736&originCoordLong=12.5681&r=500&format=json&lang=en" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId, dist: .dist}]'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/location.nearbystops?$REJSEPLANEN_AUTH&originCoordLat=55.6736&originCoordLong=12.5681&r=500&format=json&lang=en" | jq '[.stopLocationOrCoordLocation[] | .StopLocation | {name: .name, id: .extId, dist: .dist}]'
 ```
 
 Or `nearbyDepartureBoard` to skip stop lookup.
@@ -441,7 +452,8 @@ Or `nearbyDepartureBoard` to skip stop lookup.
 ### 4. "What ferry to Ærø?"
 
 ```bash
-curl -s "https://www.rejseplanen.dk/api/trip?accessId=$REJSEPLANEN_API_KEY&originId=100200261&destId=100200222&date=2026-08-28&time=08:00&format=json&lang=en" | jq '[.TripList.Trip[] | {legs: [.LegList.Leg[] | {name: .name, from: .Origin.name, to: .Destination.name, depTime: .Origin.time, arrTime: .Destination.time}]}] | .[0:5]'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/trip?$REJSEPLANEN_AUTH&originId=100200261&destId=100200222&date=2026-08-28&time=08:00&format=json&lang=en" | jq '[.TripList.Trip[] | {legs: [.LegList.Leg[] | {name: .name, from: .Origin.name, to: .Destination.name, depTime: .Origin.time, arrTime: .Destination.time}]}] | .[0:5]'
 ```
 
 ### 5. "I know the train number."
@@ -451,13 +463,15 @@ curl -s "https://www.rejseplanen.dk/api/trip?accessId=$REJSEPLANEN_API_KEY&origi
 ### 6. "What can I reach in 2 hours?"
 
 ```bash
-curl -s "https://www.rejseplanen.dk/api/reachability?accessId=$REJSEPLANEN_API_KEY&originId=8600626&duration=120&maxChange=2&format=json" | jq '.'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/reachability?$REJSEPLANEN_AUTH&originId=8600626&duration=120&maxChange=2&format=json" | jq '.'
 ```
 
 ### 7. "Any disruptions?"
 
 ```bash
-curl -s "https://www.rejseplanen.dk/api/himsearch?accessId=$REJSEPLANEN_API_KEY&format=json&lang=en" | jq '.'
+REJSEPLANEN_AUTH="accessId=$REJSEPLANEN_API_KEY"
+curl -s "https://www.rejseplanen.dk/api/himsearch?$REJSEPLANEN_AUTH&format=json&lang=en" | jq '.'
 ```
 
 ### 8. Multi-country trips

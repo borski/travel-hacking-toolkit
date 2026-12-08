@@ -37,7 +37,8 @@ rooms.aero is the hotel side of seats.aero. It uses the **same seats.aero Pro AP
 
 ```bash
 export SEATS_AERO_API_KEY="pro_..."
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://rooms.aero/partnerapi/search?location=Makkah&start_date=2026-12-01&end_date=2026-12-31"
 ```
 
@@ -99,7 +100,8 @@ GET /search
 ### Example
 
 ```bash
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://rooms.aero/partnerapi/search?location=Makkah&start_date=2027-03-16&end_date=2027-03-21&nights=5&min_cpp=1.5&take=100" \
   | jq -r '.data[] | "\(.hotel.program) | \(.hotel.name) | \(.lowest_award_standard) pts | \(.lowest_cash_standard/100) \(.currency_code) | \(.cpp // 0) cpp | \(.standard_date) x\(.standard_nights)n"'
 ```
@@ -144,7 +146,8 @@ Use for property lookup when you already know the place or brand.
 ### Example
 
 ```bash
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://rooms.aero/partnerapi/hotels?city=Makkah&source=hyatt,hilton,marriott&take=100" \
   | jq -r '.data[] | "\(.source) | \(.name) | \(.internal_id) | lowest_award \(.lowest_award // "unknown") | availability \(.standard_award_availability_percent // "?")%"'
 ```
@@ -182,7 +185,8 @@ Only future arrivals retrieved within the last 21 days are included.
 ### Example
 
 ```bash
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://rooms.aero/partnerapi/availability?source=hyatt&start_date=2027-03-16&end_date=2027-03-21&nights=5&rate_type=award&order_by=lowest_award&take=50" \
   | jq -r '.data[] | "\(.id) | \(.hotel.name) | \(.arrival_date) x\(.num_nights)n | \(.standard_award_cost) pts | $\(.standard_cash_cost/100) \(.cash_currency_code) | \(.standard_cpp) cpp"'
 ```
@@ -200,7 +204,8 @@ GET /availability/{id}
 Returns every room type for that exact hotel/date/stay, plus the booking link.
 
 ```bash
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://rooms.aero/partnerapi/availability/2S8Cm9dHORWWKpoCkxfRkZa0e5l" \
   | jq -r '"\(.hotel.name) | \(.arrival_date) x\(.num_nights)n",
            "standard: \(.standard_award_cost) pts vs $\(.standard_cash_cost/100) | \(.standard_cpp) cpp",

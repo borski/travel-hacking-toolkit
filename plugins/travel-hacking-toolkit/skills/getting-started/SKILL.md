@@ -19,11 +19,11 @@ Don't print the values; only report SET vs MISSING.
 
 ### Bash / Zsh (macOS / Linux / WSL / Git Bash)
 
-Use `printenv` so the loop works in both bash and zsh (Claude Code's bash tool may use either):
+The loop checks each variable with awk's `ENVIRON`, so it works in both bash and zsh (Claude Code's bash tool may use either) and never prints a value:
 
 ```bash
 for var in SEATS_AERO_API_KEY DUFFEL_API_KEY_LIVE IGNAV_API_KEY AWARDWALLET_API_KEY AWARDWALLET_USER_ID SERPAPI_API_KEY RAPIDAPI_KEY LITEAPI_API_KEY TRIPADVISOR_API_KEY ENTUR_CLIENT_NAME RESROBOT_API_KEY REJSEPLANEN_API_KEY; do
-  if [ -n "$(printenv "$var")" ]; then echo "SET: $var"; else echo "MISSING: $var"; fi
+  if awk -v name="$var" 'BEGIN { exit !length(ENVIRON[name]) }'; then echo "SET: $var"; else echo "MISSING: $var"; fi
 done
 ```
 
