@@ -92,14 +92,25 @@ docker build -t sw-fares skills/southwest/
 
 ## Southwest Fare Classes
 
-| Fare | Points | Cash | Companion Pass | Change/Cancel | Bags |
-|------|--------|------|----------------|---------------|------|
-| Basic (Wanna Get Away) | Lowest | Lowest | **NO** | Credit only | 2 free |
-| Choice (Wanna Get Away Plus) | Low | Low | **YES** | Transferable credit | 2 free |
-| Choice Preferred (Anytime) | High | High | **YES** | Refundable | 2 free |
-| Choice Extra (Business Select) | Highest | Highest | **YES** | Refundable + priority | 2 free |
+| Fare | Points | Cash | Companion Pass | Change/Cancel | Checked bags (U.S. mainland, one way) |
+|------|--------|------|----------------|---------------|---------------------------------------|
+| Basic (Wanna Get Away) | Lowest | Lowest | **NO** | Credit only | $45 first / $55 second |
+| Choice (Wanna Get Away Plus) | Low | Low | **YES** | Transferable credit | $45 first / $55 second |
+| Choice Preferred (Anytime) | High | High | **YES** | Refundable | $45 first / $55 second |
+| Choice Extra (Business Select) | Highest | Highest | **YES** | Refundable + priority | **2 free** |
+
+**Bags no longer fly free.** Southwest ended free checked bags for most fares on May 28, 2025, and raised the fee to $45/$55 for tickets booked, ticketed, or voluntarily changed on or after April 9, 2026 (older bookings keep $35/$45). Carry-on and personal item stay free on every fare. Source: [southwest.com/bagpolicy](https://www.southwest.com/bagpolicy), checked Dec 2026. Southwest can change these at any time, so re-check before quoting.
+
+**Free checked bags (any fare):**
+- **2 free:** Choice Extra fare, or A-List Preferred status
+- **1 free (first bag):** A-List status, or Rapid Rewards credit cardmember. The primary cardmember must put their Rapid Rewards number on the reservation at booking, and the benefit covers up to 8 other passengers on the same reservation. Authorized users don't qualify.
+- **From Jan 1, 2027** the tiers become Silver (first bag free), Gold (2 free) and Platinum (3 free).
+- **Companion Pass:** the companion gets the same bag benefit as the member.
+- No bag benefits on flights booked through a partner carrier.
 
 **Critical for Companion Pass:** Only Choice and above qualify. Basic does NOT. This changes the CPP math significantly.
+
+**Critical for cost comparisons:** Add bag fees to the total when comparing Southwest against other airlines. A family of 4 each checking one bag on Basic, with no Southwest card or status, pays $180 per direction in bag fees.
 
 ## Companion Pass CPP Formula
 
