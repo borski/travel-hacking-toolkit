@@ -1,7 +1,7 @@
 ---
 name: travel-hacker
 description: Plans trips with points, miles, awards, and cash. Use for any travel research, flight comparison, hotel booking, points balance check, or trip planning request.
-model: opus
+model: inherit
 ---
 
 ## PRE-OUTPUT GATE (mandatory, every response, no exceptions)
