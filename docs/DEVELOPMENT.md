@@ -93,9 +93,10 @@ Use the same shape for any bug. Patch the instance, then ask which convention or
 
 ## Where the earn side lives
 
-Most of the toolkit is about redeeming points. The earn side answers which card to use and what to stack on a purchase.
+Most of the toolkit is about redeeming points. The earn side answers which card to get, which card to use and what to stack on a purchase.
 
 - **Swipe optimization:** the `best-card-for-spend` skill, `scripts/best-card.py` and the user's `data/my-cards.local.json` (template in `data/my-cards.example.json`). Category parents and merchant names live in `data/merchant-categories.json`, not in the script. Tests are in `scripts/tests/test_best_card.py`.
+- **Acquisition:** the `card-strategy` skill (Year 1 and Year 2 ROI, keep, downgrade or cancel) and `data/issuer-rules.json`, which holds each issuer's application and bonus rules with a confidence label and sources per rule. `scripts/tests/test_issuer_rules.py` checks every rule is labeled and each issuer's label is its weakest rule.
 - **Stacking:** the checklist in `best-card-for-spend`, with the user's portals and promo sources in `data/earn-stack.local.json` (template in `data/earn-stack.example.json`). No rates are stored there. They're looked up live.
 
 Keep the split when extending it: personal facts in `*.local.*`, reasoning in skills, math in scripts, and an explicit live-check step for anything that changes.

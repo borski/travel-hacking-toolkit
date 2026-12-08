@@ -88,12 +88,12 @@ Mention whichever of these apply to a sizeable purchase without waiting to be as
 - **Airline and hotel shopping portals pay miles.** They run the same merchant networks as cash portals. Compare by value using `points-valuations`. They're also a cheap way to top off an account that's a few hundred miles short of an award.
 - **Airline dining programs** (run by Rewards Network) pay miles on top of the card's dining rate at enrolled restaurants once a card is registered. A card can be enrolled in one program at a time, so pick the program whose miles the user values most.
 - **Buy points only against a priced redemption.** Buying is justified only when a specific award is bookable now, the purchase price per point is below that award's cpp, and it's a top-off, not the whole award. Check for current bonus sales before dismissing it.
-- **Two-player referrals.** Before either player applies for a card, check whether the other holds it. A referral adds points to the household for the same application.
+- **Two-player referrals.** Before either player applies for a card, check whether the other holds it. A referral adds points to the household for the same application. Route big purchases to whichever player's card is inside a welcome-bonus spend window (see `card-strategy`).
 - **Gift cards shift spend into bonus categories.** Three caveats every time: caps still apply, some issuers exclude gift card purchases from offers and bonuses, and heavy gift card volume can get accounts closed. Keep it to planned spend.
 - **Big one-off payments.** Taxes, insurance and tuition can often be paid by card for a processor fee. Run the fee against the value earned. It's usually negative unless the spend unlocks a welcome bonus or the card earns more than the fee in value.
 
 ## What this skill does not do
 
-- It doesn't track welcome-bonus spend or annual-fee breakeven.
+- It doesn't track welcome-bonus spend or annual-fee breakeven. Use `card-strategy` for whether to get, keep or cancel a card.
 - It doesn't know live cap consumption. The user supplies it with `--spent-ytd`.
 - It ranks earning. For whether to burn those points, hand off to `points-valuations`, `transfer-partners`, `transfer-bonuses` and `award-sweet-spots`.
