@@ -252,7 +252,7 @@ ignav|Ignav|https://ignav.com|Fast flight search REST API. 1,000 free requests, 
 seats-aero|Seats.aero|https://seats.aero|Award flight availability across 27 mileage programs. Pro tier ($99/yr) includes API access.
 rapidapi|RapidAPI|https://rapidapi.com|Marketplace; subscribe to Booking.com Live + Google Flights Live.
 serpapi|SerpAPI|https://serpapi.com|Google Flights, Google Hotels, Travel Explore.
-tripadvisor|TripAdvisor|https://www.tripadvisor.com/developers|Hotel/restaurant/attraction data. 5K calls/month free.
+tripadvisor|TripAdvisor|https://www.tripadvisor.com/developers|Hotel/restaurant/attraction data via Terra API. 1K free calls, then pay-as-you-go.
 awardwallet|AwardWallet|https://business.awardwallet.com|Loyalty program balance aggregator. Business tier required.
 ticketsatwork|TicketsAtWork|https://www.ticketsatwork.com|Corporate-perks portal. Account requires employer affiliation. Same credentials work for Working Advantage, Plum, Beneplace (shared EBG backend).
 scandinavia-transit|Trafiklab (Sweden)|https://www.trafiklab.se|Sweden transit. Free API key. 30,000 calls/month.

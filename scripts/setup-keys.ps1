@@ -137,7 +137,7 @@ if ($more -match '^[Yy]') {
     Prompt-Key 'SERPAPI_API_KEY' 'Google Flights/Hotels comparison data.' 'https://serpapi.com (100 searches/mo free)'
     Prompt-Key 'RAPIDAPI_KEY'    'Booking.com Live + Google Flights Live as fallback sources.' 'https://rapidapi.com'
     Prompt-Key 'LITEAPI_API_KEY' 'Hotel rate inventory via LiteAPI MCP.' 'https://liteapi.travel'
-    Prompt-Key 'TRIPADVISOR_API_KEY' 'Hotel ratings, reviews, and rankings.' 'https://tripadvisor-content-api.readme.io (5K calls/mo free)'
+    Prompt-Key 'TRIPADVISOR_API_KEY' 'Hotel ratings, reviews, and rankings (Terra API).' 'https://www.tripadvisor.com/developers (1K free calls, then pay-as-you-go)'
 }
 
 # --- Tier 3 ---
