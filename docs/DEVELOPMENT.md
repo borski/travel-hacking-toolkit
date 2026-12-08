@@ -16,8 +16,8 @@ There's no application here. The product is **prompt-ware** that runs inside thr
 | Skills | `plugins/travel-hacking-toolkit/skills/*/SKILL.md` | On-demand knowledge modules. This is the real directory. Root `skills/` is a symlink to it, and `.claude/skills`, `.opencode/skills` and `.agents/skills` are symlinks to `skills/`. Create files in the real directory once. |
 | Skill metadata | `scripts/skill-meta.tsv` | Source of truth for the managed frontmatter fields (`category`, `summary`, `api_key`, `docker_image`). `scripts/sync-skill-frontmatter.py` writes them into each `SKILL.md`. |
 | Reference data | `data/*.json` | Cached facts with freshness metadata. The agent reads these instead of re-deriving stable facts. |
-| Personal overlay | `data/*.local.json`, `CLAUDE.local.md` | One user's wallet, boosters and preferences. Gitignored. Never commit them and never copy their contents into shared files. |
-| Scripts | `scripts/` | Deterministic math and lookups (`calc_distance.py`, `data_status.py`), scrapers (`refresh-*.py`, `statusmatcher.py`), infrastructure (`smoke-test.sh`, `gen-skill-tables.sh`, `sync-agent.sh`). |
+| Personal overlay | `data/*.local.json`, `CLAUDE.local.md` | One user's wallet, boosters and preferences. Gitignored. Never commit them and never copy their contents into shared files. Shipped `data/*.example.json` files show the shape. |
+| Scripts | `scripts/` | Deterministic math and lookups (`calc_distance.py`, `data_status.py`, `best-card.py`), scrapers (`refresh-*.py`, `statusmatcher.py`), infrastructure (`smoke-test.sh`, `gen-skill-tables.sh`, `sync-agent.sh`). |
 | Unit tests | `scripts/tests/`, `skills/*/tests/` | Offline `unittest` suites. `bash scripts/run-unit-tests.sh` runs all of them. |
 | MCP config | `opencode.json`, `.mcp.json`, `plugins/travel-hacking-toolkit/.mcp.json` | One file per runtime (OpenCode, Claude Code, Codex plugin). A server change goes into all three. |
 | Plugin manifests | `.claude-plugin/`, `.agents/plugins/`, `plugins/travel-hacking-toolkit/.codex-plugin/` | Claude Code and Codex install paths. The Claude manifest descriptions state the skill count. |
@@ -91,10 +91,20 @@ Use the same shape for any bug. Patch the instance, then ask which convention or
 - `bash scripts/run-unit-tests.sh` runs every offline unit test suite. CI runs it next to the quick smoke test.
 - `bash scripts/smoke-test.sh` (full) also starts codex, claude and opencode with a real travel question and checks that each picks sensible skills. Missing CLIs are skipped. Run it before opening a PR.
 
+## Where the earn side lives
+
+Most of the toolkit is about redeeming points. The earn side answers which card to use and what to stack on a purchase.
+
+- **Swipe optimization:** the `best-card-for-spend` skill, `scripts/best-card.py` and the user's `data/my-cards.local.json` (template in `data/my-cards.example.json`). Category parents and merchant names live in `data/merchant-categories.json`, not in the script. Tests are in `scripts/tests/test_best_card.py`.
+- **Stacking:** the checklist in `best-card-for-spend`, with the user's portals and promo sources in `data/earn-stack.local.json` (template in `data/earn-stack.example.json`). No rates are stored there. They're looked up live.
+
+Keep the split when extending it: personal facts in `*.local.*`, reasoning in skills, math in scripts, and an explicit live-check step for anything that changes.
+
 ## Sharp edges
 
 - **Seats.aero data is cached, not live.** Check `ComputedLastSeen`.
 - **SerpAPI inflates flight prices.** Duffel is GDS truth. The full source hierarchy lives in the `lessons-learned` skill.
 - **LiteAPI's sort param is an array of objects.** Passing `top_picks` explicitly gets rejected because it's the default only. Details are in the hotels section of `CLAUDE.md`.
 - **`python3 -m py_compile` leaves `__pycache__/` behind.** It's gitignored and harmless.
+- **`check-data-freshness.sh` skips `data/*.local.json`.** Personal files aren't shipped data, so their age never fails the smoke test. Example files are checked like any other data file.
 - **Each runtime has its own MCP file.** Fix a server in one and forget the other two, and only one runtime gets the fix.

@@ -63,6 +63,7 @@ Skill listings below are auto-generated from `skills/*/SKILL.md` frontmatter by 
 <!-- BEGIN: llms:loyalty -->
 - [American Airlines](https://github.com/borski/travel-hacking-toolkit/blob/main/skills/american-airlines/SKILL.md): AAdvantage balance and elite status. AwardWallet does not support AA. Docker: `ghcr.io/borski/aa-miles-check`.
 - [Awardwallet](https://github.com/borski/travel-hacking-toolkit/blob/main/skills/awardwallet/SKILL.md): All loyalty balances, elite status, history.
+- [Best Card For Spend](https://github.com/borski/travel-hacking-toolkit/blob/main/skills/best-card-for-spend/SKILL.md): Wallet-based card ranking for cash spend. Value first (cents back per dollar), parent-category fallback, merchant classification, cap cutoffs, portal rates, and the stacking checklist.
 - [Status Matcher](https://github.com/borski/travel-hacking-toolkit/blob/main/skills/status-matcher/SKILL.md): Live crowdsourced status match reports from statusmatcher.com. Finds programs that recently matched the status you hold.
 - [Transfer Partners](https://github.com/borski/travel-hacking-toolkit/blob/main/skills/transfer-partners/SKILL.md): Cheapest transfer path from credit card points to mileage programs.
 - [Wheretocredit](https://github.com/borski/travel-hacking-toolkit/blob/main/skills/wheretocredit/SKILL.md): Mileage earning rates by airline and booking class across 50+ programs.

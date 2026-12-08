@@ -221,6 +221,7 @@ Also use **tripadvisor** (under Destinations) for hotel ratings, rankings, subra
 |-------|-------------|---------|
 | **american-airlines** | AAdvantage balance and elite status. AwardWallet does not support AA. Docker: `ghcr.io/borski/aa-miles-check`. | None (requires Patchright) |
 | **awardwallet** | All loyalty balances, elite status, history. | AwardWallet Business |
+| **best-card-for-spend** | Wallet-based card ranking for cash spend. Value first (cents back per dollar), parent-category fallback, merchant classification, cap cutoffs, portal rates, and the stacking checklist. | None (local data) |
 | **status-matcher** | Live crowdsourced status match reports from statusmatcher.com. Finds programs that recently matched the status you hold. | None (public site) |
 | **transfer-partners** | Cheapest transfer path from credit card points to mileage programs. | None (local data) |
 | **wheretocredit** | Mileage earning rates by airline and booking class across 50+ programs. | None (free) |

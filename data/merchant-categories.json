@@ -1,0 +1,111 @@
+{
+  "_meta": {
+    "last_updated": "2026-12-08",
+    "staleness_days": 365,
+    "description": "Spend categories used by scripts/best-card.py and the merchant names that map to them. A merchant name is a hint, not the issuer's answer. The card network's merchant category code (MCC) decides what a purchase earns.",
+    "category_parents": "Each category names a parent. When a card has no rate for a category, best-card.py walks up the parent chain (hotels to travel to other) and uses the first rate it finds. Parents only exist where issuers' own definitions nest, mainly travel subcategories. Categories that issuers define narrowly (online_grocery, streaming, ev_charging, wholesale_clubs) fall straight to other, so a broad card rate never overstates them.",
+    "merchant_matching": "Names match case-insensitively on word boundaries, so 'bp' never matches 'bpm' and 'shell' never matches 'seashell'. Longer names are tried first, so 'uber eats' wins over 'uber' and 'united rentals' wins over 'united'. Entries mapped to other exist only to stop a shorter travel name from claiming them. Add a name here, not in the script. scripts/tests/test_best_card.py checks the file loads, every category exists and no name appears twice.",
+    "confidence": "Category assignments are LIKELY. They follow how issuers usually code these merchants. Notes flag the common exceptions. Always check the issuer's terms when the category decides the answer."
+  },
+  "categories": {
+    "other": {"parent": null, "description": "Everything else. A card's base rate."},
+    "dining": {"parent": "other", "description": "Restaurants, bars, cafes, takeout and restaurant delivery."},
+    "groceries": {"parent": "other", "description": "Supermarkets and grocery stores."},
+    "online_grocery": {"parent": "other", "description": "Online grocery orders. Issuers define this narrowly, so it does not inherit a card's in-store grocery rate."},
+    "gas": {"parent": "other", "description": "Gas stations."},
+    "ev_charging": {"parent": "other", "description": "EV charging stations. Only some gas categories include it, so it does not inherit the gas rate."},
+    "travel": {"parent": "other", "description": "General travel as issuers define it. Parent of every travel subcategory."},
+    "flights": {"parent": "travel", "description": "Airlines."},
+    "hotels": {"parent": "travel", "description": "Hotels, motels and resorts."},
+    "vacation_rentals": {"parent": "travel", "description": "Airbnb, Vrbo and similar rentals."},
+    "car_rentals": {"parent": "travel", "description": "Car rental agencies."},
+    "cruises": {"parent": "travel", "description": "Cruise lines."},
+    "transit": {"parent": "travel", "description": "Rideshare, taxis, trains, buses, parking and tolls."},
+    "streaming": {"parent": "other", "description": "Streaming subscriptions. Issuers list eligible services, so it does not inherit anything broader."},
+    "online_retail": {"parent": "other", "description": "Online shopping."},
+    "drugstores": {"parent": "other", "description": "Pharmacies and drugstores."},
+    "entertainment": {"parent": "other", "description": "Tickets, cinemas, concerts and live events."},
+    "wholesale_clubs": {"parent": "other", "description": "Warehouse clubs. Most cards exclude them from grocery bonuses."}
+  },
+  "merchants": [
+    {
+      "category": "dining",
+      "names": ["restaurant", "cafe", "coffee", "starbucks", "doordash", "uber eats", "ubereats", "grubhub", "mcdonalds", "mcdonald's", "chipotle", "bar", "grill", "bistro", "diner", "pizzeria"]
+    },
+    {
+      "category": "groceries",
+      "names": ["whole foods", "trader joe's", "trader joes", "safeway", "kroger", "publix", "albertsons", "wegmans", "supermarket", "grocery", "aldi", "h-e-b", "heb"]
+    },
+    {
+      "category": "online_grocery",
+      "names": ["instacart", "amazon fresh", "fresh direct", "freshdirect"]
+    },
+    {
+      "category": "gas",
+      "names": ["shell", "chevron", "exxon", "exxonmobil", "bp", "mobil", "texaco", "arco", "sunoco", "valero", "gas station", "costco gas", "sam's club fuel"]
+    },
+    {
+      "category": "ev_charging",
+      "names": ["chargepoint", "electrify america", "evgo", "tesla supercharger", "ev charging"]
+    },
+    {
+      "category": "transit",
+      "names": ["uber", "lyft", "metro", "transit", "parking", "toll", "amtrak", "caltrain", "taxi", "mta"]
+    },
+    {
+      "category": "flights",
+      "names": ["airline", "airlines", "delta", "delta air lines", "united", "united airlines", "american airlines", "southwest", "jetblue", "alaska airlines", "frontier airlines", "flight"]
+    },
+    {
+      "category": "hotels",
+      "names": ["marriott", "hilton", "hyatt", "ihg", "holiday inn", "westin", "sheraton", "ritz-carlton", "hotel", "motel", "resort"]
+    },
+    {
+      "category": "vacation_rentals",
+      "names": ["airbnb", "vrbo", "vacation rental"]
+    },
+    {
+      "category": "car_rentals",
+      "names": ["hertz", "avis", "enterprise", "enterprise rent-a-car", "national car rental", "budget car rental", "sixt", "rental car", "car rental"]
+    },
+    {
+      "category": "cruises",
+      "names": ["cruise", "royal caribbean", "carnival cruise", "norwegian cruise line"]
+    },
+    {
+      "category": "travel",
+      "names": ["expedia", "booking.com", "hotels.com", "priceline", "kayak"]
+    },
+    {
+      "category": "streaming",
+      "names": ["netflix", "spotify", "hulu", "disney+", "hbo max", "youtube premium", "youtube tv", "apple music", "peacock", "paramount+"]
+    },
+    {
+      "category": "online_retail",
+      "names": ["amazon", "amazon.com", "ebay", "etsy", "walmart.com", "target.com"]
+    },
+    {
+      "category": "drugstores",
+      "names": ["cvs", "walgreens", "rite aid", "pharmacy", "drugstore"]
+    },
+    {
+      "category": "entertainment",
+      "names": ["ticketmaster", "stubhub", "cinema", "movie theater", "concert", "amc theatres"]
+    },
+    {
+      "category": "wholesale_clubs",
+      "names": ["costco", "sam's club", "bj's wholesale"],
+      "note": "Most cards code warehouse clubs as their own category, not groceries. Check card network acceptance too."
+    },
+    {
+      "category": "other",
+      "names": ["walmart", "target"],
+      "note": "Superstores usually code as discount stores, not groceries. Check the issuer's exclusions."
+    },
+    {
+      "category": "other",
+      "names": ["united rentals", "unitedhealthcare", "united healthcare", "united way", "delta dental", "delta faucet", "american eagle", "southwest gas"],
+      "note": "Name overlaps a travel brand but is not travel. Matched here so the travel name doesn't claim it."
+    }
+  ]
+}

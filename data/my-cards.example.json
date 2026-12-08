@@ -1,0 +1,109 @@
+{
+  "_meta": {
+    "last_updated": "2026-12-08",
+    "staleness_days": 365,
+    "description": "Example wallet for scripts/best-card.py. The cards and rates are illustrative, not real products. Copy this file to data/my-cards.local.json (gitignored) and replace the cards with your own.",
+    "reverify_after_days": 30,
+    "schema": {
+      "id": "Short handle for --spent-ytd ID=DOLLARS. Lowercase, no spaces.",
+      "name": "Display name.",
+      "points_program": "A key from data/points-valuations.json (credit_card_points, airline_miles or hotel_points), or 'cash' for cash back valued at 1 cent per point.",
+      "earn": "Points per dollar by category. Keys come from data/merchant-categories.json. Always set 'other' (the base rate). A missing category falls back to its parent (hotels to travel to other).",
+      "caps": "Optional, keyed like earn. {amount, period, after_rate, note}. period is calendar_year, cardmember_year, quarter or month. after_rate defaults to the card's 'other' rate. A plain string is shown as a note and not enforced.",
+      "portal_earn": "Optional. Rates that only apply when booking through an issuer travel portal. {portal_key: {category: rate}} with the same parent fallback, or {portal_key: rate} for every travel category. Used only with --via-portal.",
+      "last_verified": "ISO date you last checked the rates against the issuer's own page.",
+      "verified": "true only after that check. false prints a warning next to the card.",
+      "verified_source": "Where the rates came from."
+    }
+  },
+  "cards": [
+    {
+      "id": "travel-flex",
+      "name": "Example Travel Card",
+      "points_program": "chase_ultimate_rewards",
+      "earn": {
+        "dining": 3,
+        "online_grocery": 3,
+        "streaming": 3,
+        "travel": 2,
+        "other": 1
+      },
+      "portal_earn": {
+        "chase_travel": {"travel": 5}
+      },
+      "last_verified": null,
+      "verified": false,
+      "verified_source": "Illustrative example. Verify live against the issuer's terms."
+    },
+    {
+      "id": "dining-grocery",
+      "name": "Example Dining and Grocery Card",
+      "points_program": "amex_membership_rewards",
+      "earn": {
+        "dining": 4,
+        "groceries": 4,
+        "flights": 3,
+        "other": 1
+      },
+      "caps": {
+        "groceries": {"amount": 25000, "period": "calendar_year", "after_rate": 1, "note": "4x up to $25,000 a year, then 1x."},
+        "dining": {"amount": 50000, "period": "calendar_year", "after_rate": 1}
+      },
+      "last_verified": null,
+      "verified": false,
+      "verified_source": "Illustrative example. Verify live against the issuer's terms."
+    },
+    {
+      "id": "flat-2x",
+      "name": "Example Flat 2x Miles Card",
+      "points_program": "capital_one",
+      "earn": {
+        "other": 2
+      },
+      "portal_earn": {
+        "capital_one_travel": {"hotels": 10, "car_rentals": 10, "flights": 5, "vacation_rentals": 5}
+      },
+      "last_verified": null,
+      "verified": false,
+      "verified_source": "Illustrative example. Verify live against the issuer's terms."
+    },
+    {
+      "id": "hotel-cobrand",
+      "name": "Example Hotel Co-brand Card",
+      "points_program": "marriott",
+      "earn": {
+        "hotels": 6,
+        "other": 2
+      },
+      "last_verified": null,
+      "verified": false,
+      "verified_source": "Illustrative example. Verify live against the issuer's terms."
+    },
+    {
+      "id": "rotating-5",
+      "name": "Example Rotating 5x Card",
+      "points_program": "chase_ultimate_rewards",
+      "earn": {
+        "gas": 5,
+        "other": 1
+      },
+      "caps": {
+        "gas": {"amount": 1500, "period": "quarter", "after_rate": 1, "note": "Rotating category. Activate each quarter."}
+      },
+      "last_verified": null,
+      "verified": false,
+      "verified_source": "Illustrative example. Verify live against the issuer's terms."
+    },
+    {
+      "id": "cash-2",
+      "name": "Example 2% Cash Back Card",
+      "points_program": "cash",
+      "earn": {
+        "other": 2
+      },
+      "last_verified": null,
+      "verified": false,
+      "verified_source": "Illustrative example. Verify live against the issuer's terms."
+    }
+  ]
+}
