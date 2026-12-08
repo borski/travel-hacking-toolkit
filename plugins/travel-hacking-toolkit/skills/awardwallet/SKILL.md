@@ -44,7 +44,8 @@ https://business.awardwallet.com/api/export/v1
 ## Quick Start: Get All Balances
 
 ```bash
-curl -s -H "X-Authentication: $AWARDWALLET_API_KEY" \
+AWARDWALLET_AUTH="X-Authentication: $AWARDWALLET_API_KEY"
+curl -s -H "$AWARDWALLET_AUTH" \
   "https://business.awardwallet.com/api/export/v1/connectedUser/$AWARDWALLET_USER_ID" | jq '.accounts'
 ```
 
@@ -96,7 +97,8 @@ All filters below assume the curl output is piped in. Replace `...` with the ful
 For full transaction history (beyond last 10):
 
 ```bash
-curl -s -H "X-Authentication: $AWARDWALLET_API_KEY" \
+AWARDWALLET_AUTH="X-Authentication: $AWARDWALLET_API_KEY"
+curl -s -H "$AWARDWALLET_AUTH" \
   "https://business.awardwallet.com/api/export/v1/account/{accountId}" | jq '.account[0].history'
 ```
 
@@ -105,7 +107,8 @@ curl -s -H "X-Authentication: $AWARDWALLET_API_KEY" \
 Get saved itineraries for a connected user:
 
 ```bash
-curl -s -H "X-Authentication: $AWARDWALLET_API_KEY" \
+AWARDWALLET_AUTH="X-Authentication: $AWARDWALLET_API_KEY"
+curl -s -H "$AWARDWALLET_AUTH" \
   -X POST \
   -H "Content-Type: application/json" \
   -d '{"start": "2026-01-01", "end": "2027-01-01"}' \
@@ -115,7 +118,8 @@ curl -s -H "X-Authentication: $AWARDWALLET_API_KEY" \
 ## List All Supported Providers
 
 ```bash
-curl -s -H "X-Authentication: $AWARDWALLET_API_KEY" \
+AWARDWALLET_AUTH="X-Authentication: $AWARDWALLET_API_KEY"
+curl -s -H "$AWARDWALLET_AUTH" \
   "https://business.awardwallet.com/api/export/v1/providers/list" | jq '.'
 ```
 

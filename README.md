@@ -1,6 +1,6 @@
 # Travel Hacking Toolkit
 
-AI-powered travel hacking with points, miles, and award flights. Drop-in skills and MCP servers for [OpenCode](https://opencode.ai), [Claude Code](https://docs.anthropic.com/en/docs/claude-code), and [Codex](https://openai.com/codex/).
+AI-powered travel hacking with points, miles, and award flights. Drop-in skills and MCP servers for [OpenCode](https://opencode.ai), [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex](https://openai.com/codex/), and [Hermes Agent](https://github.com/NousResearch/hermes-agent).
 
 Ask your AI to find you a 60,000-mile business class flight to Tokyo. It'll search award availability across 27 mileage programs, compare against cash prices, check your loyalty balances, and tell you the best play.
 
@@ -32,6 +32,38 @@ codex plugin marketplace add borski/travel-hacking-toolkit
 ```
 
 Then start Codex and the plugin appears in `/plugins`. Codex pulls the marketplace catalog from the repo (`.agents/plugins/marketplace.json`) and the plugin manifest from `plugins/travel-hacking-toolkit/.codex-plugin/plugin.json`, so the install is one command.
+
+#### Hermes Agent
+
+The repo root is also an [Agent Plugins v1](https://agent-plugins.org) package (`plugin.json` + `mcp.json` + `skills/`), which [Hermes Agent](https://github.com/NousResearch/hermes-agent) installs directly:
+
+```bash
+hermes plugins install borski/travel-hacking-toolkit
+hermes plugins enable travel-hacker
+```
+
+That gives you the skills and the 6 free MCP servers. Portable plugins install disabled, so the `enable` step is required. Put API keys in your shell environment or in `~/.hermes/.env`.
+
+**Clone path.** Hermes loads repo-local skills from `.agents/skills` (already a symlink to `skills/`) once you trust the checkout:
+
+```bash
+git clone https://github.com/borski/travel-hacking-toolkit.git
+cd travel-hacking-toolkit
+hermes skills trust
+hermes
+```
+
+Run `hermes` from inside the clone. Trust covers skills only. For the MCP servers, copy the entries from `mcp.json` into `mcp_servers` in `~/.hermes/config.yaml`.
+
+**LiteAPI (optional).** It needs a key, so it isn't in `mcp.json` (Hermes doesn't expand `${VAR}` in a portable package's headers). Add it to `~/.hermes/config.yaml`, where `${VAR}` is expanded from your environment and `~/.hermes/.env`:
+
+```yaml
+mcp_servers:
+  liteapi:
+    url: "https://mcp.liteapi.travel/api/mcp"
+    headers:
+      Authorization: "Bearer ${LITEAPI_API_KEY}"
+```
 
 #### Cowork (Claude Desktop's agent panel)
 
@@ -391,24 +423,25 @@ MCP (Model Context Protocol) servers give your AI real-time tools it can call di
 - `opencode.json` for OpenCode (auto-discovered from the repo root)
 - `.mcp.json` for Claude Code (auto-discovered from the repo root)
 - `plugins/travel-hacking-toolkit/.mcp.json` for Codex plugin installs
+- `mcp.json` for Hermes Agent (Agent Plugins v1, keyless servers only)
 
 Skiplagged, Kiwi.com, Trivago, Ferryhopper, and Airbnb need no keys. LiteAPI is also a remote server but needs an API key configured in your settings.
 
 #### Pinning the Airbnb MCP server
 
-Airbnb is the one server that runs locally: `npx` downloads `@openbnb/mcp-server-airbnb` from npm and runs it at session start. Claude Code and OpenCode start it with your full shell environment, which after `setup-keys.sh` includes every travel and bank credential, so an unpinned `@latest` would run whatever the newest npm release is with those variables visible to it. The three configs therefore pin one exact version, and the server no longer passes `--ignore-robots-txt` (it now honours Airbnb's robots.txt, so some requests may be refused).
+Airbnb is the one server that runs locally: `npx` downloads `@openbnb/mcp-server-airbnb` from npm and runs it at session start. Claude Code and OpenCode start it with your full shell environment, which after `setup-keys.sh` includes every travel and bank credential, so an unpinned `@latest` would run whatever the newest npm release is with those variables visible to it. The four configs therefore pin one exact version, and the server no longer passes `--ignore-robots-txt` (it now honours Airbnb's robots.txt, so some requests may be refused).
 
 The configs pin `@openbnb/mcp-server-airbnb@0.3.0` (checked 2026-12-05). To move to a newer release:
 
 ```bash
 npm view @openbnb/mcp-server-airbnb version          # newest published version
 npm view @openbnb/mcp-server-airbnb time --json      # publish dates, to pick a release that has been out a while
-# then replace 0.3.0 with that version in all three files:
-#   .mcp.json, plugins/travel-hacking-toolkit/.mcp.json, opencode.json
-python3 -m unittest discover -s scripts/tests        # checks all three use the same pinned version
+# then replace 0.3.0 with that version in all four files:
+#   .mcp.json, plugins/travel-hacking-toolkit/.mcp.json, opencode.json, mcp.json
+python3 -m unittest discover -s scripts/tests        # checks all four use the same pinned version
 ```
 
-To upgrade later, review the release on GitHub, change the version in all three files, and rerun the test. To keep your other credentials away from it entirely, start your agent from a shell that has not loaded them, or (macOS/Linux, Claude Code) change the Airbnb entry to `"command": "env", "args": ["-i", "PATH=${PATH}", "HOME=${HOME}", "npx", "-y", "@openbnb/mcp-server-airbnb@<version>"]`.
+To upgrade later, review the release on GitHub, change the version in all four files, and rerun the test. To keep your other credentials away from it entirely, start your agent from a shell that has not loaded them, or (macOS/Linux, Claude Code) change the Airbnb entry to `"command": "env", "args": ["-i", "PATH=${PATH}", "HOME=${HOME}", "npx", "-y", "@openbnb/mcp-server-airbnb@<version>"]`.
 
 **Why Codex needs a plugin:** OpenCode and Claude Code both auto-discover MCP servers from a repo-local config file. Codex doesn't. It only loads MCP servers from `~/.codex/config.toml` or from an installed plugin. The toolkit ships a Codex plugin (under `plugins/travel-hacking-toolkit/`) that bundles the MCP config so Codex users get the same out-of-the-box experience as the other two tools. `setup.sh` wires this up automatically when you select the Codex option.
 
@@ -501,6 +534,8 @@ travel-hacking-toolkit/
 │   └── travel-hacker.md            # Plugin agent file (auto-synced from CLAUDE.md)
 ├── opencode.json                   # OpenCode MCP server config
 ├── .mcp.json                       # Claude Code MCP server config
+├── plugin.json                     # Agent Plugins v1 manifest (Hermes Agent)
+├── mcp.json                        # Agent Plugins v1 MCP config (Hermes Agent)
 ├── .env.example                    # API key template (OpenCode/Codex clone path)
 ├── .claude/
 │   └── skills -> ../skills         # Symlink to skills

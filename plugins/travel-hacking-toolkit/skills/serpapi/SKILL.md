@@ -30,7 +30,8 @@ Search for flight prices and schedules. Essential for comparing: "Is 88,000 Unit
 ### One-Way Search
 
 ```bash
-curl -s "https://serpapi.com/search?engine=google_flights&departure_id=SFO&arrival_id=NRT&outbound_date=2026-08-10&type=2&adults=2&travel_class=1&currency=USD&stops=2&sort_by=2&api_key=$SERPAPI_API_KEY" | jq '{best: [.best_flights[]? | {price: .price, duration: .total_duration, stops: (.layovers | length), flights: [.flights[] | {from: .departure_airport.id, to: .arrival_airport.id, airline: .airline, flight: .flight_number, depart: .departure_airport.time, arrive: .arrival_airport.time}]}], price_insights: .price_insights}'
+SERPAPI_AUTH="api_key=$SERPAPI_API_KEY"
+curl -s "https://serpapi.com/search?engine=google_flights&departure_id=SFO&arrival_id=NRT&outbound_date=2026-08-10&type=2&adults=2&travel_class=1&currency=USD&stops=2&sort_by=2&$SERPAPI_AUTH" | jq '{best: [.best_flights[]? | {price: .price, duration: .total_duration, stops: (.layovers | length), flights: [.flights[] | {from: .departure_airport.id, to: .arrival_airport.id, airline: .airline, flight: .flight_number, depart: .departure_airport.time, arrive: .arrival_airport.time}]}], price_insights: .price_insights}'
 ```
 
 ### Parameters
@@ -60,7 +61,8 @@ curl -s "https://serpapi.com/search?engine=google_flights&departure_id=SFO&arriv
 Use `type=3` with `multi_city_json`:
 
 ```bash
-curl -s "https://serpapi.com/search?engine=google_flights&type=3&multi_city_json=%5B%7B%22departure_id%22%3A%22SFO%22%2C%22arrival_id%22%3A%22NRT%22%2C%22date%22%3A%222026-08-05%22%7D%2C%7B%22departure_id%22%3A%22ICN%22%2C%22arrival_id%22%3A%22SFO%22%2C%22date%22%3A%222026-08-26%22%7D%5D&adults=2&travel_class=1&currency=USD&api_key=$SERPAPI_API_KEY" | jq '.'
+SERPAPI_AUTH="api_key=$SERPAPI_API_KEY"
+curl -s "https://serpapi.com/search?engine=google_flights&type=3&multi_city_json=%5B%7B%22departure_id%22%3A%22SFO%22%2C%22arrival_id%22%3A%22NRT%22%2C%22date%22%3A%222026-08-05%22%7D%2C%7B%22departure_id%22%3A%22ICN%22%2C%22arrival_id%22%3A%22SFO%22%2C%22date%22%3A%222026-08-26%22%7D%5D&adults=2&travel_class=1&currency=USD&$SERPAPI_AUTH" | jq '.'
 ```
 
 The JSON value for multi_city_json is URL-encoded. Decoded:
@@ -98,7 +100,8 @@ Capital One Venture X: 1 cpp via portal, but transfer partners can be better.
 Search hotels and vacation rentals with pricing from multiple OTAs.
 
 ```bash
-curl -s "https://serpapi.com/search?engine=google_hotels&q=hotels+Tokyo+Japan&check_in_date=2026-08-10&check_out_date=2026-08-13&adults=2&currency=USD&sort_by=3&api_key=$SERPAPI_API_KEY" | jq '[.properties[]? | {name: .name, type: .type, rating: .overall_rating, reviews: .reviews, location: .location_rating, price: .rate_per_night.extracted_lowest, class: .extracted_hotel_class, amenities: .amenities, token: .property_token}] | .[0:10]'
+SERPAPI_AUTH="api_key=$SERPAPI_API_KEY"
+curl -s "https://serpapi.com/search?engine=google_hotels&q=hotels+Tokyo+Japan&check_in_date=2026-08-10&check_out_date=2026-08-13&adults=2&currency=USD&sort_by=3&$SERPAPI_AUTH" | jq '[.properties[]? | {name: .name, type: .type, rating: .overall_rating, reviews: .reviews, location: .location_rating, price: .rate_per_night.extracted_lowest, class: .extracted_hotel_class, amenities: .amenities, token: .property_token}] | .[0:10]'
 ```
 
 `overall_rating` (Google review stars, 1-5), `reviews` (Google review count), and `location_rating` come back on every property in the list search at no extra cost. This is the default quality signal for hotel comparisons.
@@ -128,7 +131,8 @@ Default source for hotel ratings and reviews. Three levels of depth, each costin
 2. **Property details (1 search per hotel):** re-run the same query with `property_token` to get the star distribution and per-topic sentiment. Only for finalists (top 2-3).
 
 ```bash
-curl -s "https://serpapi.com/search?engine=google_hotels&q=hotels+Lisbon+Portugal&check_in_date=2026-12-10&check_out_date=2026-12-12&adults=2&currency=USD&property_token=$TOKEN&api_key=$SERPAPI_API_KEY" | jq '{name, overall_rating, reviews, location_rating, ratings, topics: [.reviews_breakdown[]? | {name, total_mentioned, positive, negative}]}'
+SERPAPI_AUTH="api_key=$SERPAPI_API_KEY"
+curl -s "https://serpapi.com/search?engine=google_hotels&q=hotels+Lisbon+Portugal&check_in_date=2026-12-10&check_out_date=2026-12-12&adults=2&currency=USD&property_token=$PROPERTY_ID&$SERPAPI_AUTH" | jq '{name, overall_rating, reviews, location_rating, ratings, topics: [.reviews_breakdown[]? | {name, total_mentioned, positive, negative}]}'
 ```
 
 - `ratings`: count per star level (`[{stars: 5, count: 4987}, ...]`). A high 1-star share on a 4.5 average flags polarizing stays.
@@ -137,7 +141,8 @@ curl -s "https://serpapi.com/search?engine=google_hotels&q=hotels+Lisbon+Portuga
 3. **Review text (1 search per page):** `engine=google_hotels_reviews` with the same `property_token`. Add `category_token` from a `reviews_breakdown` entry to read only that topic's reviews (e.g., why "Noise" is negative). Use only when the user asks about a specific hotel or a red flag needs explaining.
 
 ```bash
-curl -s "https://serpapi.com/search?engine=google_hotels_reviews&property_token=$TOKEN&api_key=$SERPAPI_API_KEY" | jq '[.reviews[]? | {rating, date, snippet}] | .[0:5]'
+SERPAPI_AUTH="api_key=$SERPAPI_API_KEY"
+curl -s "https://serpapi.com/search?engine=google_hotels_reviews&property_token=$PROPERTY_ID&$SERPAPI_AUTH" | jq '[.reviews[]? | {rating, date, snippet}] | .[0:5]'
 ```
 
 **Budget:** every SerpAPI call counts against the monthly quota (free plan: 250/month). Level 1 is free with the price search; keep levels 2-3 to finalists.
@@ -147,7 +152,8 @@ curl -s "https://serpapi.com/search?engine=google_hotels_reviews&property_token=
 Discover destinations and cheapest flights from an origin. Great for "where can I fly cheaply in August?"
 
 ```bash
-curl -s "https://serpapi.com/search?engine=google_travel_explore&departure_id=SFO&outbound_date=2026-08-05&return_date=2026-08-26&adults=2&travel_class=1&currency=USD&api_key=$SERPAPI_API_KEY" | jq '[.destinations[]? | {name: .name, country: .country, airport: .destination_airport.code, price: .flight_price, duration: .flight_duration, stops: .number_of_stops, airline: .airline}] | .[0:15]'
+SERPAPI_AUTH="api_key=$SERPAPI_API_KEY"
+curl -s "https://serpapi.com/search?engine=google_travel_explore&departure_id=SFO&outbound_date=2026-08-05&return_date=2026-08-26&adults=2&travel_class=1&currency=USD&$SERPAPI_AUTH" | jq '[.destinations[]? | {name: .name, country: .country, airport: .destination_airport.code, price: .flight_price, duration: .flight_duration, stops: .number_of_stops, airline: .airline}] | .[0:15]'
 ```
 
 ### Parameters

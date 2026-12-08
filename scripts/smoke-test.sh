@@ -12,6 +12,8 @@
 #      a missing _meta or unparseable date still fails)
 #   6. README.md and llms.txt match the auto-generated tables (no drift)
 #   7. Claude plugin manifest + marketplace.json validate via `claude plugin validate`
+#  7b. Agent Plugins v1 package (root plugin.json + mcp.json) for Hermes Agent:
+#      static shape checks, plus `hermes plugins validate` when hermes is on PATH
 #   8. agents/travel-hacker.md is in sync with CLAUDE.md and has required frontmatter
 #   9. Plugin components are present (skills/, .mcp.json valid JSON)
 #  10. All scripts/*.py compile and scripts/*.sh parse; all data/*.json valid JSON
@@ -255,6 +257,72 @@ PY
     fail "missing .claude-plugin/plugin.json or .claude-plugin/marketplace.json"
   fi
 
+  # 8b. Agent Plugins v1 package (Hermes Agent): root plugin.json + mcp.json
+  if python3 - <<'PY' >/tmp/agent-plugin.out 2>&1
+import json, sys
+errors = []
+try:
+    manifest = json.load(open('plugin.json'))
+    mcp = json.load(open('mcp.json'))
+except (OSError, ValueError) as exc:
+    sys.exit(f'plugin.json or mcp.json unreadable: {exc}')
+if manifest.get('$schema') != 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json':
+    errors.append('plugin.json: wrong or missing $schema')
+if manifest.get('version') != json.load(open('.claude-plugin/plugin.json')).get('version'):
+    errors.append('plugin.json: version differs from .claude-plugin/plugin.json')
+if set(mcp) != {'$schema', 'mcpServers'}:
+    errors.append('mcp.json: top level must be exactly $schema + mcpServers')
+if mcp.get('$schema') != 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json':
+    errors.append('mcp.json: wrong or missing $schema')
+airbnb = mcp.get('mcpServers', {}).get('airbnb', {})
+if '@openbnb/mcp-server-airbnb@0.3.0' not in airbnb.get('args', []):
+    errors.append('mcp.json: airbnb is not pinned to @openbnb/mcp-server-airbnb@0.3.0')
+if errors:
+    sys.exit('\n'.join(errors))
+PY
+  then
+    ok "Agent Plugins v1: plugin.json + mcp.json schema, version, Airbnb pin"
+  else
+    fail "Agent Plugins v1 manifest check failed"
+    sed 's/^/      /' /tmp/agent-plugin.out | head -10
+  fi
+
+  # 8c. `hermes plugins validate` (needs an absolute path; the CLI may change cwd).
+  # Any failed check, loader diagnostic (skill frontmatter, MCP entry), or a
+  # security scan verdict other than "safe" fails. The scan is the same one
+  # `hermes plugins install` runs, so a curl line that interpolates a *_KEY
+  # variable in a SKILL.md blocks the install.
+  if command -v hermes >/dev/null 2>&1; then
+    timeout 180 hermes plugins validate --json "$REPO_DIR" >/tmp/hermes-validate.json 2>/tmp/hermes-validate.err
+    rc=$?
+    if [ "$rc" -eq 124 ]; then
+      skip "hermes plugins validate timed out"
+    elif python3 - <<'PY' >/tmp/hermes-validate.out 2>&1
+import json, sys
+try:
+    report = json.load(open('/tmp/hermes-validate.json'))
+except ValueError:
+    sys.exit('hermes plugins validate did not return JSON')
+checks = report.get('checks', [])
+problems = [f"{c['name']}: {c['detail']}" for c in checks if not c.get('ok')]
+problems += [f'warning: {w}' for w in report.get('warnings', [])]
+if not any(c.get('name') == 'portable manifest' and c.get('ok') for c in checks):
+    problems.append('portable manifest check missing or failed')
+if not any(c.get('name') == 'security scan' and c.get('detail') == 'safe' for c in checks):
+    problems.append('security scan verdict is not safe')
+if problems or not report.get('ok'):
+    sys.exit('\n'.join(problems) or 'hermes plugins validate reported ok=false')
+PY
+    then
+      ok "hermes plugins validate: clean (skills + MCP servers load, security scan safe)"
+    else
+      fail "hermes plugins validate failed"
+      sed 's/^/      /' /tmp/hermes-validate.out /tmp/hermes-validate.err | head -15
+    fi
+  else
+    skip "hermes CLI not installed (skipping hermes plugins validate)"
+  fi
+
   # 9. Agent file in sync with CLAUDE.md, with required frontmatter
   if [ -f agents/travel-hacker.md ]; then
     if diff -q CLAUDE.md agents/travel-hacker.md >/dev/null 2>&1; then
@@ -295,9 +363,9 @@ PY
   fi
 
   # 10b. Airbnb MCP server must be pinned (npx runs it with the user's env)
-  if grep -q "mcp-server-airbnb@latest" .mcp.json plugins/travel-hacking-toolkit/.mcp.json opencode.json 2>/dev/null; then
+  if grep -q "mcp-server-airbnb@latest" .mcp.json plugins/travel-hacking-toolkit/.mcp.json opencode.json mcp.json 2>/dev/null; then
     fail "MCP: @openbnb/mcp-server-airbnb is unpinned (@latest); pin an exact version"
-  elif grep -q "PIN_EXACT_VERSION" .mcp.json plugins/travel-hacking-toolkit/.mcp.json opencode.json 2>/dev/null; then
+  elif grep -q "PIN_EXACT_VERSION" .mcp.json plugins/travel-hacking-toolkit/.mcp.json opencode.json mcp.json 2>/dev/null; then
     warn "MCP: Airbnb server version placeholder not filled in; it will not start until pinned (README: Pinning the Airbnb MCP server)"
   else
     ok "MCP: Airbnb server pinned to an exact version"

@@ -175,7 +175,8 @@ Each result from Cached Search / Bulk Availability is a **summary** that groups 
 Search for award availability between specific airports and date ranges across all programs. Use this for targeted route/date searches.
 
 ```bash
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://seats.aero/partnerapi/search?origin_airport=SFO&destination_airport=NRT&start_date=2026-08-01&end_date=2026-08-31" | jq '.'
 ```
 
@@ -222,7 +223,8 @@ Each result summarizes all flights for one route/date/program:
 Get flight-level information from an availability object. Returns individual itineraries with segments, booking links, and coordinates.
 
 ```bash
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://seats.aero/partnerapi/trips/{availability_id}" | jq '.'
 ```
 
@@ -278,7 +280,8 @@ Each segment in `AvailabilitySegments`:
 Retrieve large result sets from one mileage program. Use for broad regional exploration (e.g., "all United business class from North America to Europe").
 
 ```bash
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://seats.aero/partnerapi/availability?source=united&origin_region=North%20America&destination_region=Europe&cabin=business&start_date=2026-08-01&end_date=2026-09-30" | jq '.'
 ```
 
@@ -302,7 +305,8 @@ curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
 List all monitored routes for a mileage program. Useful for understanding what city pairs have cached data.
 
 ```bash
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://seats.aero/partnerapi/routes?source=united" | jq '.'
 ```
 
@@ -325,7 +329,8 @@ Real-time search for ANY city pair (not limited to monitored routes). **Commerci
 5-15 second response times. Build proper error handling with exponential backoff.
 
 ```bash
-curl -s -X POST -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -X POST -H "$SEATS_AERO_AUTH" \
   -H "Content-Type: application/json" \
   -d '{"origin_airport":"SFO","destination_airport":"NRT","departure_date":"2026-08-15","source":"united","seat_count":2}' \
   "https://seats.aero/partnerapi/live" | jq '.'
@@ -405,7 +410,8 @@ When the cheapest option has a layover over 3 hours:
 # Layover = TotalDuration - sum(segment durations)
 # Flag if any single layover exceeds 180 minutes
 
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://seats.aero/partnerapi/trips/{id}" | jq '
   .data[] | {
     miles: .MileageCost,

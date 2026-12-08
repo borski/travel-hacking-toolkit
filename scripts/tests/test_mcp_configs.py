@@ -23,10 +23,12 @@ def _airbnb_args():
         (REPO / "plugins" / "travel-hacking-toolkit" / ".mcp.json").read_text()
     )["mcpServers"]["airbnb"]
     opencode = json.loads((REPO / "opencode.json").read_text())["mcp"]["airbnb"]
+    hermes = json.loads((REPO / "mcp.json").read_text())["mcpServers"]["airbnb"]
     return {
         ".mcp.json": [claude["command"], *claude["args"]],
         "plugins/travel-hacking-toolkit/.mcp.json": [codex["command"], *codex["args"]],
         "opencode.json": list(opencode["command"]),
+        "mcp.json": [hermes["command"], *hermes["args"]],
     }
 
 

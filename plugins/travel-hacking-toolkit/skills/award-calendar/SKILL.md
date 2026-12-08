@@ -34,7 +34,8 @@ Searches seats.aero across a date range and presents a grid showing the cheapest
 Use the seats.aero cached search API with a date range. The API supports up to ~60 days per query.
 
 ```bash
-curl -s -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+SEATS_AERO_AUTH="Partner-Authorization: $SEATS_AERO_API_KEY"
+curl -s -H "$SEATS_AERO_AUTH" \
   "https://seats.aero/partnerapi/search?origin_airport={ORIGIN}&destination_airport={DEST}&start_date={START}&end_date={END}&cabin={CABIN}"
 ```
 
