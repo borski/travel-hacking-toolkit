@@ -154,7 +154,7 @@ Provided via environment variables. The user's shell rc (set up via `scripts/set
 **Before running any curl command from a skill, ensure environment variables are loaded.** Check first:
 
 ```bash
-echo "${SEATS_AERO_API_KEY:+set}${SEATS_AERO_API_KEY:-unset}"
+[ -n "${SEATS_AERO_API_KEY:-}" ] && echo set || echo unset
 ```
 
 If a key needed for the current task shows `unset`:
