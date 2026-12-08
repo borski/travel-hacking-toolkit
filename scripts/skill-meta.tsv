@@ -44,5 +44,6 @@ lessons-learned	reference	Hard-won knowledge from real searches. The mandatory S
 round-the-world	reference	RTW + Pacific Circle + Asia-Pacific Circle + regional distance-award reference. 13 active programs, 4 discontinued.		
 status-match	reference	Per-program status match rules with lifetime / once-per-N-years warnings, free vs paid concierge distinction, real fees, plus card-granted renewable status as the alternative.		
 avios	reference	Avios family rules. Move Avios, cheapest routes in from US currencies, Iberia off-peak, Qatar as a Seats.aero hint, Finnair fixed chart, cancellation fees.		
+flying-blue	reference	Flying Blue awards. Light, Standard and Flex fares, Promo Rewards timing, phone holds, child discount, Family pooling, 1 to 1 US transfer partners.		
 vrbo	hotels	VRBO whole-home, condo, and cabin search via Patchright. Complements Airbnb for group stays.	None (requires Patchright)	ghcr.io/borski/vrbo
 rooms-aero	hotels	Hotel award search across 7 loyalty programs via rooms.aero. Uses the same seats.aero key.	Seats.aero Pro or Partner	

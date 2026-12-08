@@ -59,7 +59,7 @@ This toolkit ships skills (in `skills/`) and MCP servers. Skill names and descri
 
 **Hotels:** `premium-hotels`, `rooms-aero`, `compare-hotels`, `hotel-chains`, `ticketsatwork`
 
-**Loyalty / points:** `awardwallet`, `transfer-partners`, `trip-calculator`, `points-valuations`, `partner-awards`, `alliances`, `award-sweet-spots`, `cabin-codes`, `american-airlines`, `wheretocredit`, `transfer-bonuses`, `status-match`, `status-matcher`, `avios`
+**Loyalty / points:** `awardwallet`, `transfer-partners`, `trip-calculator`, `points-valuations`, `partner-awards`, `alliances`, `award-sweet-spots`, `cabin-codes`, `american-airlines`, `wheretocredit`, `transfer-bonuses`, `status-match`, `status-matcher`, `avios`, `flying-blue`
 
 **Portals:** `chase-travel`, `amex-travel`, `bilt`
 
@@ -67,7 +67,7 @@ This toolkit ships skills (in `skills/`) and MCP servers. Skill names and descri
 
 **User-invoked workflows (skill names start with `/travel-hacker:`):** `plan-trip` (guided trip planner, the hero command), `getting-started` (first-run setup detector + signpost to `scripts/setup-keys.sh`)
 
-**Reference (auto-load on relevant context):** `flight-search-strategy`, `points-valuations`, `partner-awards`, `alliances`, `award-sweet-spots`, `cabin-codes`, `hotel-chains`, `fallback-and-resilience`, `booking-guidance`, `lessons-learned`, `transfer-bonuses`, `stopovers`, `award-holds`, `round-the-world`, `status-match`, `avios`
+**Reference (auto-load on relevant context):** `flight-search-strategy`, `points-valuations`, `partner-awards`, `alliances`, `award-sweet-spots`, `cabin-codes`, `hotel-chains`, `fallback-and-resilience`, `booking-guidance`, `lessons-learned`, `transfer-bonuses`, `stopovers`, `award-holds`, `round-the-world`, `status-match`, `avios`, `flying-blue`
 
 **Other:** `serpapi`, `rapidapi`
 
@@ -185,5 +185,6 @@ If you change skills, CLAUDE.md, or MCP config, run `bash scripts/smoke-test.sh`
 - For per-program stopover rules (Iceland 7-day free stopover, Aeroplan, Alaska Atmos, Flying Blue free, Singapore tiers, plus the negative space of programs that don't allow stopovers), load the `stopovers` skill.
 - For per-program hold rules (most major Western programs no longer allow holds), load the `award-holds` skill before any transfer-first workflow.
 - For any BA, Iberia, Aer Lingus, Qatar or Finnair award, load the `avios` skill. Move Avios needs accounts that are 30 days old, Qatar moves Avios with BA only, and Iberia off-peak pricing applies on Iberia metal only.
+- For any Air France, KLM or Flying Blue award, load the `flying-blue` skill. Since 2026-09-08 AF/KL awards come as Light (no changes or refunds, no bag in economy), Standard (EUR 70 to change) or Flex. Always price Light against Standard.
 - For RTW + Pacific Circle + regional distance-award products (Star Alliance RTW, oneworld Explorer, Lufthansa M&M, Qantas, JAL multi-carrier, Aeroplan distance-based, Iberia Plus intra-Europe), load the `round-the-world` skill.
 - For status match / status challenge / elite tier shortcuts, load the `status-match` skill (published rules) and the `status-matcher` skill (live statusmatcher.com reports). See the proactive workflow above for the canonical 4-step approach. Never commit statusmatcher.com report text to the repo.
