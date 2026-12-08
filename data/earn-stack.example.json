@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "last_updated": "2026-12-08",
+    "staleness_days": 365,
+    "description": "Example booster registry for scripts/best-card.py --portals and --promos. Copy to data/earn-stack.local.json (gitignored) and keep only the portals and programs you use. Rates are never stored here. Portal rates change per merchant and per day, and promos are time-boxed, so look each one up live at decision time.",
+    "live_lookup_sources": {
+      "portal_aggregators": ["https://www.cashbackmonitor.com", "https://www.evreward.com"]
+    },
+    "pays_in": "A key from data/points-valuations.json, or 'cash'. best-card.py --portal-currency takes the same key."
+  },
+  "shopping_portals": [
+    {"name": "Rakuten", "pays_in": "cash", "check_url": "https://www.rakuten.com", "notes": "Can pay Amex Membership Rewards instead of cash if linked. Compare the MR value against the cash rate."},
+    {"name": "TopCashback", "pays_in": "cash", "check_url": "https://www.topcashback.com", "notes": "Cash portal."},
+    {"name": "AAdvantage eShopping", "pays_in": "american", "check_url": "https://www.aadvantageeshopping.com", "notes": "Pays American miles. Compare by value, not by rate."},
+    {"name": "MileagePlus Shopping", "pays_in": "united", "check_url": "https://shopping.mileageplus.com", "notes": "Pays United miles."},
+    {"name": "SkyMiles Shopping", "pays_in": "delta", "check_url": "https://www.skymilesshopping.com", "notes": "Pays Delta miles."}
+  ],
+  "promo_sources": [
+    {"program": "Card-linked offers (Amex, Chase, Capital One, Citi)", "type": "card_offer", "check_url": null, "notes": "In each issuer's app or website. Add the offer to the card before buying."},
+    {"program": "Airline dining programs (Rewards Network)", "type": "dining", "check_url": "https://www.rewardsnetwork.com", "notes": "Register cards once. A card can be in one airline dining program at a time."},
+    {"program": "Hotel chain promotions", "type": "hotel_promo", "check_url": null, "notes": "Check the chain's promotions page. Most need registration before the stay."},
+    {"program": "Airline promotions", "type": "airline_promo", "check_url": null, "notes": "Often targeted. Check the account's offers page and register before flying."}
+  ],
+  "active_promos": []
+}

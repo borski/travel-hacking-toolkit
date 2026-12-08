@@ -1,0 +1,230 @@
+{
+  "_meta": {
+    "last_updated": "2026-12-08",
+    "staleness_days": 60,
+    "description": "Card issuer application and welcome-bonus rules for the card-strategy skill. These decide whether an application is approved and whether it earns the bonus. They change without notice, so treat this file as the checklist of what to verify, then confirm the current rule live before advising.",
+    "confidence_levels": "VERIFIED = read in the issuer's own terms on the date given. LIKELY = several secondary sources agree, or a secondary source quotes the issuer's terms. UNVERIFIED = one secondary source, community data points or an inference. Each rule has its own label. The issuer-level confidence is the weakest label among that issuer's rules.",
+    "how_to_use": "Check every issuer the user is considering before recommending an application. Quote the rule's confidence label. Run python3 scripts/data_status.py age data/issuer-rules.json and quote the as-of date. If a rule decides the answer and is not VERIFIED, say so and check the issuer's current application terms.",
+    "changes_2026_12_08": [
+      "New file. Moved the gating rules out of the card-strategy skill prose.",
+      "Citi Strata cards: the 48-month rule was replaced by lifetime language on 2026-09-20. Citi AAdvantage cards still carried 48-month language as of 2026-09-22.",
+      "Chase Sapphire: one bonus per card per lifetime since 2026-01-25. Holding one Sapphire no longer blocks the other's bonus.",
+      "Bilt: Bilt Card 2.0 (issued by Column N.A., serviced by Cardless) allows one welcome bonus per person across all three cards. Read in Bilt's offer terms dated 2026-10-27."
+    ]
+  },
+  "issuers": {
+    "chase": {
+      "name": "Chase",
+      "last_verified": "2026-12-08",
+      "confidence": "UNVERIFIED",
+      "sources": [
+        "https://www.doctorofcredit.com/chase-524-rule-explained-detail-need-know/",
+        "https://www.doctorofcredit.com/memo-chase-changing-rules-around-signup-bonus-eligibility-for-sapphire-reserve-sapphire-preferred/",
+        "https://www.doctorofcredit.com/chase-will-do-away-with-48-month-signup-eligibility-in-favor-of-proprietary-eligibility-determination-chase-pop-up-jail/",
+        "https://www.doctorofcredit.com/what-does-chase-consider-a-lifetime-when-are-you-eligible-for-another-bonus/"
+      ],
+      "rules": [
+        {
+          "id": "chase_5_24",
+          "type": "approval",
+          "rule": "Most Chase card applications are denied if you have opened 5 or more personal credit cards, from any issuer, in the past 24 months. Authorized-user cards usually count. Business cards from most other issuers don't count. Chase business card applications are still subject to the rule.",
+          "effect": "Get Chase cards first in any application sequence. Every non-Chase personal card moves the user toward the limit.",
+          "confidence": "LIKELY",
+          "notes": "Chase's own pages only say it may consider the number of cards opened and closed. The 5/24 count comes from years of applicant data points."
+        },
+        {
+          "id": "chase_sapphire_once_per_card",
+          "type": "bonus",
+          "rule": "Sapphire Preferred and Sapphire Reserve bonuses are one per card per lifetime, counted separately for each card since 2026-01-25. Holding a Preferred no longer blocks the Reserve bonus, and the reverse. Previously holding or earning a bonus on the same card blocks it.",
+          "effect": "A user can earn each Sapphire bonus once. Pick the order deliberately.",
+          "confidence": "LIKELY",
+          "notes": "Source quotes a Chase banker memo and the card terms. What Chase counts as a lifetime is unknown. Community reports of a reset after 9 to 16 years are UNVERIFIED. Sapphire Reserve for Business is a separate product line."
+        },
+        {
+          "id": "chase_bonus_popup",
+          "type": "bonus",
+          "rule": "Since 2025-06-23 Chase tells applicants during the application when they are not eligible for the bonus, and they can cancel without a credit inquiry. Chase says bonus eligibility considers past bonuses and the number of cards opened and closed, among other factors.",
+          "effect": "If the notice appears, cancel unless the user wants the card without a bonus.",
+          "confidence": "LIKELY",
+          "notes": "Confirmed for Sapphire cards. Whether every Chase card shows the notice is UNVERIFIED."
+        },
+        {
+          "id": "chase_velocity",
+          "type": "approval",
+          "rule": "About 2 new Chase personal cards per 30 days is the practical limit.",
+          "effect": "Space Chase applications at least a month apart.",
+          "confidence": "UNVERIFIED",
+          "notes": "Community data points only. Not published by Chase."
+        }
+      ]
+    },
+    "amex": {
+      "name": "American Express",
+      "last_verified": "2026-12-08",
+      "confidence": "LIKELY",
+      "sources": [
+        "https://creditodds.com/articles/amex-application-rules",
+        "https://www.bankrate.com/credit-cards/issuers/credit-card-application-rules-by-issuer/",
+        "https://www.doctorofcredit.com/american-express-consider-lifetime/"
+      ],
+      "rules": [
+        {
+          "id": "amex_once_per_lifetime",
+          "type": "bonus",
+          "rule": "Each card's welcome offer is generally available once per lifetime. Offer terms exclude applicants who have or have had that card.",
+          "effect": "Never assume a second bonus on a card the user has held.",
+          "confidence": "LIKELY",
+          "notes": "Reports put the practical reset at roughly 5 to 7 years. That reset is UNVERIFIED. Personal and business versions are separate products."
+        },
+        {
+          "id": "amex_family_rules",
+          "type": "bonus",
+          "rule": "Family rules link related cards. Having held a higher card in a family (for example Platinum over Gold or Green) can block the bonus on a lower one. Delta and Hilton co-brands have similar family logic.",
+          "effect": "Within a family, apply for the lower tier before the higher one when both bonuses matter.",
+          "confidence": "LIKELY",
+          "notes": "Exact family pairings change. Read the offer terms for the specific card."
+        },
+        {
+          "id": "amex_popup",
+          "type": "bonus",
+          "rule": "Amex shows a message during the application when the applicant won't get the welcome offer. It can appear even on a never-held card after heavy application activity.",
+          "effect": "If the pop-up appears, withdraw. Submitting anyway costs a hard inquiry and earns no bonus.",
+          "confidence": "LIKELY"
+        },
+        {
+          "id": "amex_card_limits",
+          "type": "approval",
+          "rule": "About 5 open Amex credit cards at once (personal and business credit cards share the pool) and about 10 charge cards. Charge cards (Platinum, Gold, Green and their business versions) are a separate pool.",
+          "effect": "At the credit card limit, close or product-change one before applying.",
+          "confidence": "LIKELY",
+          "notes": "Amex has never published these numbers."
+        },
+        {
+          "id": "amex_velocity",
+          "type": "approval",
+          "rule": "At most 1 approval per 5 days, and at most 2 credit card approvals per 90 days. Charge cards don't count toward the 90-day limit.",
+          "effect": "Space Amex applications at least 5 days apart.",
+          "confidence": "LIKELY",
+          "notes": "Community-derived. Not published by Amex."
+        }
+      ]
+    },
+    "capital_one": {
+      "name": "Capital One",
+      "last_verified": "2026-12-08",
+      "confidence": "UNVERIFIED",
+      "sources": [
+        "https://travelfreely.com/new-capital-one-venture-cards-rules-what-you-need-to-know/",
+        "https://www.bankrate.com/credit-cards/issuers/credit-card-application-rules-by-issuer/",
+        "https://creditcompound.com/issuers/rules/capital-one"
+      ],
+      "rules": [
+        {
+          "id": "c1_one_per_six_months",
+          "type": "approval",
+          "rule": "About 1 Capital One card approval per 6 months. Personal and business applications both count.",
+          "effect": "Don't burn a Capital One inquiry casually. Plan the one application per window.",
+          "confidence": "LIKELY"
+        },
+        {
+          "id": "c1_venture_48_month",
+          "type": "bonus",
+          "rule": "Venture family bonuses use a 48-month ladder. Venture X is blocked only by a Venture X bonus in the past 48 months. Venture is blocked by a Venture or Venture X bonus. VentureOne is blocked by any Venture family bonus. The clock starts when the earlier bonus posted.",
+          "effect": "If both bonuses matter, get the lower tier first. A Venture or VentureOne bonus doesn't block Venture X, but a Venture X bonus blocks the other two for 48 months.",
+          "confidence": "LIKELY"
+        },
+        {
+          "id": "c1_two_card_limit",
+          "type": "approval",
+          "rule": "Historically a maximum of 2 Capital One personal cards, with co-brands excluded. 2026 reports say enforcement has loosened.",
+          "effect": "Expect a possible denial when the user already holds two Capital One personal cards.",
+          "confidence": "UNVERIFIED"
+        },
+        {
+          "id": "c1_inquiry_sensitivity",
+          "type": "approval",
+          "rule": "Capital One often pulls all three credit bureaus and is sensitive to recent inquiries and new accounts.",
+          "effect": "Denials are common even with high scores when the user has applied elsewhere recently. Apply to Capital One before other issuers in a busy year.",
+          "confidence": "LIKELY"
+        }
+      ]
+    },
+    "citi": {
+      "name": "Citi",
+      "last_verified": "2026-12-08",
+      "confidence": "UNVERIFIED",
+      "sources": [
+        "https://www.doctorofcredit.com/citi-updates-eligibility-on-citi-strata-cards-once-per-life-was-48-months/",
+        "https://www.travelpointspro.net/post/citi-strata-once-per-lifetime-bonus-rule",
+        "https://creditcompound.com/issuers/rules/citi"
+      ],
+      "rules": [
+        {
+          "id": "citi_strata_lifetime",
+          "type": "bonus",
+          "rule": "Since 2026-09-20 the Citi Strata, Strata Premier and Strata Elite bonuses aren't available if you currently have or previously had that card. A closed Citi Premier counts as a Strata Premier. Each of the three cards is judged separately. This replaced the old 48-month rule.",
+          "effect": "Three one-time bonuses. Sequence them for the best offers instead of waiting out a 48-month clock.",
+          "confidence": "LIKELY",
+          "notes": "Doctor of Credit quotes the new terms language. Citi shows no pop-up. It approves the card and withholds the bonus, so the user has to track their own history."
+        },
+        {
+          "id": "citi_aadvantage_48_month",
+          "type": "bonus",
+          "rule": "Citi AAdvantage cards still use 48-month language. No bonus if you earned a bonus on the same card in the past 48 months, or converted another card into it after earning a bonus in that window.",
+          "effect": "Check the specific card's terms. Citi may extend lifetime language to these cards.",
+          "confidence": "LIKELY",
+          "notes": "Confirmed in secondary sources as of 2026-09-22."
+        },
+        {
+          "id": "citi_8_65",
+          "type": "approval",
+          "rule": "At most 1 Citi personal card application per 8 days and 2 per 65 days.",
+          "effect": "Space Citi applications accordingly.",
+          "confidence": "LIKELY",
+          "notes": "Community-derived. Not published by Citi."
+        },
+        {
+          "id": "citi_inquiry_sensitivity",
+          "type": "approval",
+          "rule": "Citi may deny applicants with about 6 or more inquiries in 6 months.",
+          "effect": "Apply to Citi early in a busy application year.",
+          "confidence": "UNVERIFIED"
+        }
+      ]
+    },
+    "bilt": {
+      "name": "Bilt (Bilt Card 2.0, issued by Column N.A., serviced by Cardless)",
+      "last_verified": "2026-12-08",
+      "confidence": "VERIFIED",
+      "sources": [
+        "https://www.bilt.com/terms/bilt-card-offer-terms"
+      ],
+      "rules": [
+        {
+          "id": "bilt_one_welcome_bonus",
+          "type": "bonus",
+          "rule": "Welcome bonuses are only for people who don't currently hold a Bilt Card 2.0, have never held one, and have never received a Bilt Card 2.0 welcome bonus. This covers Blue, Obsidian and Palladium together.",
+          "effect": "One welcome bonus per person across all three cards. Choose the card with the bonus the user wants. Upgrades can carry a separate upgrade bonus.",
+          "confidence": "VERIFIED",
+          "notes": "Read in Bilt's offer terms dated 2026-10-27. Applying for multiple Bilt Cards to get multiple bonuses is listed as abuse."
+        },
+        {
+          "id": "bilt_product_change_limits",
+          "type": "portfolio",
+          "rule": "No more than one voluntary upgrade or downgrade in any rolling 12 months, and one refund-and-revert. An upgrade bonus is paid once per card, and not if the user already earned the welcome or upgrade bonus of that card or a higher-fee card.",
+          "effect": "Plan Bilt product changes a year at a time.",
+          "confidence": "VERIFIED",
+          "notes": "Read in Bilt's offer terms dated 2026-10-27."
+        },
+        {
+          "id": "bilt_early_close_offset",
+          "type": "portfolio",
+          "rule": "Closing the card within 30 days of opening lets Bilt take back welcome bonus points or Bilt Cash. A downgrade within 30 days after an annual fee posts reverses the old card's welcome bonus Bilt Cash.",
+          "effect": "Keep a new Bilt card open past 30 days, and plan downgrades around the fee date.",
+          "confidence": "VERIFIED",
+          "notes": "Read in Bilt's offer terms dated 2026-10-27."
+        }
+      ]
+    }
+  }
+}

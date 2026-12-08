@@ -59,7 +59,7 @@ This toolkit ships skills (in `skills/`) and MCP servers. Skill names and descri
 
 **Hotels:** `premium-hotels`, `rooms-aero`, `compare-hotels`, `hotel-chains`, `ticketsatwork`
 
-**Loyalty / points:** `awardwallet`, `transfer-partners`, `trip-calculator`, `points-valuations`, `partner-awards`, `alliances`, `award-sweet-spots`, `cabin-codes`, `american-airlines`, `wheretocredit`, `transfer-bonuses`, `status-match`, `status-matcher`, `avios`, `flying-blue`
+**Loyalty / points:** `awardwallet`, `transfer-partners`, `trip-calculator`, `points-valuations`, `partner-awards`, `alliances`, `award-sweet-spots`, `cabin-codes`, `american-airlines`, `wheretocredit`, `transfer-bonuses`, `status-match`, `status-matcher`, `avios`, `flying-blue`, `best-card-for-spend`, `card-strategy`
 
 **Portals:** `chase-travel`, `amex-travel`, `bilt`
 
@@ -143,6 +143,16 @@ Load the `points-valuations` skill. It covers cpp formula, surcharge-heavy progr
 2. **Useful pre-search check.** Before asking the user "did you mean a different airport?" verify their requested route is actually flown by checking Wikipedia. Saves a round-trip when the answer is "this carrier doesn't fly there."
 3. **Late-split-return discovery.** If standard fare search misses a workable late-night option, scan the destination's Wikipedia page for less-common airlines (regional, ULCC) that might serve a return leg from a nearby airport.
 
+### When someone is about to pay for something (earn side):
+1. **Load `best-card-for-spend` and run `scripts/best-card.py`** for the category or merchant. Rank by multiplier × cpp, never raw multiplier. If `data/my-cards.local.json` is missing, the script prints how to create it from `data/my-cards.example.json`.
+2. **Verify the contending cards' rates live** on the issuer's own page before recommending. The wallet is a cache.
+3. **Run the full stack on any sizeable purchase:** card-linked offers, shopping portals (cash and airline mile portals, compared by value), dining programs, and promos that need registration. Portal rates change per merchant and per day, so look them up live.
+
+### When someone asks about getting, keeping, or canceling a card:
+1. **Load `card-strategy` and run its acquisition sequence:** redemption goal first, issuer rules from `data/issuer-rules.json` (quote each rule's confidence label), live bonus check, Year 1 and Year 2 ROI, two-player sequencing, exit plan.
+2. **Reconcile against what they already hold** (AwardWallet balances, `data/my-cards.local.json`). Don't recommend a bonus in a currency they're already rich in without saying why.
+3. **Before any cancel recommendation, check whether it's the last card keeping a currency alive.** Closing it can forfeit the points.
+
 ### When someone asks about elite status or status match:
 1. **Load the `status-match` skill.** It covers free direct matches, paid concierge via statusmatch.com, and renewable card-based status. Also load `status-matcher` and run `scripts/statusmatcher.py --from <program>=<tier>` for every status the user holds. It returns live crowdsourced reports (UNVERIFIED) of who matched recently and how.
 2. **Always state the lifetime restriction first.** Alaska Atmos = once per lifetime (verified primary). United/Delta = once every 3 years (verified primary). AA = once every 2 years (verified primary). Hyatt Globalist / Marriott Platinum / Hilton Diamond Challenges = LIKELY once per lifetime (community-confirmed but not always in published terms).
@@ -167,6 +177,8 @@ If a key needed for the current task shows `unset`:
 If a curl command returns HTML instead of JSON, or you get auth errors, the env vars aren't loaded. Tell the user how to load them, then retry.
 
 ## After Modifying the Toolkit
+
+Read `docs/DEVELOPMENT.md` before changing skills, data, scripts, or this file. It covers the architecture (what's generated, the agent mirror, the skills symlinks), data freshness rules, and how to fix a bug at every layer.
 
 If you change skills, CLAUDE.md, or MCP config, run `bash scripts/smoke-test.sh` from the repo root. It checks setup script syntax, skill frontmatter, CLAUDE.md size, and verifies each of codex, claude, and opencode start cleanly and pick the right skills for a real travel question. Use `--quick` for static checks only when iterating fast, full test before pushing.
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
 # Check freshness of every data/*.json file against its declared TTL.
+# Personal overlay files (data/*.local.json) are skipped.
 # Each file should have:
 #   ._meta.last_updated   (YYYY-MM-DD)
 #   ._meta.staleness_days (integer; default 90 if missing)
@@ -33,6 +34,9 @@ results=()
 fail=0
 
 for f in data/*.json; do
+  # Personal overlay files (data/*.local.json) are gitignored user data, not
+  # shipped reference data, so they don't count against the TTL check.
+  case "$f" in *.local.json) continue ;; esac
   last=$(jq -r '._meta.last_updated // empty' "$f" 2>/dev/null)
   ttl=$(jq -r '._meta.staleness_days // empty' "$f" 2>/dev/null)
   ttl="${ttl:-$DEFAULT_TTL}"
