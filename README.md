@@ -1,6 +1,6 @@
 # Travel Hacking Toolkit
 
-AI-powered travel hacking with points, miles, and award flights. Drop-in skills and MCP servers for [OpenCode](https://opencode.ai), [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex](https://openai.com/codex/), and [Hermes Agent](https://github.com/NousResearch/hermes-agent).
+AI-powered travel hacking with points, miles, and award flights. Drop-in skills and MCP servers for [OpenCode](https://opencode.ai), [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex](https://openai.com/codex/), [Hermes Agent](https://github.com/NousResearch/hermes-agent), and [Google Antigravity](https://antigravity.google).
 
 Ask your AI to find you a 60,000-mile business class flight to Tokyo. It'll search award availability across 27 mileage programs, compare against cash prices, check your loyalty balances, and tell you the best play.
 
@@ -64,6 +64,29 @@ mcp_servers:
     headers:
       Authorization: "Bearer ${LITEAPI_API_KEY}"
 ```
+
+#### Antigravity
+
+Works in the Antigravity App, CLI (`agy`), and IDE. In your terminal:
+
+```bash
+agy plugin install https://github.com/borski/travel-hacking-toolkit
+agy plugin list    # should show travel-hacker, enabled
+```
+
+The plugin then shows up in the App under **Customizations > Installed** and in the CLI's `/plugin` panel.
+
+You get the 54 skills (as `travel-hacker:<skill>`), the `travel-hacker` agent (`agy --agent travel-hacker`), the toolkit rules as an always-on plugin rule, and the 7 MCP servers (named `travel-hacker_<server>`). The plugin reads `.antigravity-plugin/plugin.json`, `mcp_config.json`, and `rules/AGENTS.md` from the repo root. The install is a copy, so rerun the install command to pick up updates.
+
+Skills read API keys from your shell environment, the same as Claude Code. See [Configure API keys](#configure-api-keys). LiteAPI is the exception, because Antigravity MCP configs don't expand environment variables. Its server ships disabled. To use it, add your own entry with the key (this writes it in plain text to `~/.gemini/config/mcp_config.json`):
+
+```bash
+agy mcp add --type http -H "Authorization: Bearer $LITEAPI_API_KEY" liteapi-key https://mcp.liteapi.travel/api/mcp
+```
+
+To sign in to Seats.aero Pro, open `/plugin` in `agy`, expand travel-hacker under Installed, and choose Sign in.
+
+Prefer working from a clone? Antigravity also loads the toolkit straight from the repo with no install. See the [clone path](#clone-path-for-opencode-antigravity-or-contributors).
 
 #### Cowork (Claude Desktop's agent panel)
 
@@ -136,9 +159,9 @@ The `--no-masking` flag is required because `op run`'s default output masking in
 
 > The toolkit reads keys from the shell environment because plugin `userConfig` doesn't propagate to skills that shell out to scripts (verified empirically; related upstream issues [anthropics/claude-code#11927](https://github.com/anthropics/claude-code/issues/11927), [#39125](https://github.com/anthropics/claude-code/issues/39125)).
 
-### Clone path (for OpenCode users or contributors)
+### Clone path (for OpenCode, Antigravity, or contributors)
 
-OpenCode doesn't have a plugin format, so OpenCode users clone the repo. Contributors who want to hack on the toolkit also clone.
+OpenCode doesn't have a plugin format, so OpenCode users clone the repo. Antigravity users can clone instead of installing the plugin. Contributors who want to hack on the toolkit also clone.
 
 ```bash
 git clone https://github.com/borski/travel-hacking-toolkit.git
@@ -151,7 +174,7 @@ cd travel-hacking-toolkit
 .\scripts\setup.cmd
 ```
 
-The setup script picks your tool (OpenCode, Claude Code, Codex, or all three), creates your API key config file, installs dependencies, and optionally installs skills system-wide for OpenCode and Claude Code.
+The setup script picks your tool (OpenCode, Claude Code, Codex, Antigravity, or all four), creates your API key config file, installs dependencies, and optionally installs skills system-wide for OpenCode and Claude Code (or the plugin for Antigravity).
 
 On Windows the `.cmd` wrapper launches `scripts\setup.ps1` with an ExecutionPolicy bypass so nothing needs to be unblocked first.
 
@@ -166,9 +189,16 @@ claude --plugin-dir .
 
 # Codex
 source .env && codex
+
+# Antigravity CLI (or open the folder in the Antigravity App or IDE)
+agy
 ```
 
 `claude --plugin-dir .` loads the plugin (skills, MCP servers, and the `travel-hacker` subagent) directly from your clone. Changes you make to the toolkit are picked up immediately. Useful when you're contributing.
+
+Antigravity needs no install from a clone. It reads `AGENTS.md` as a workspace rule, skills from `.agents/skills`, and MCP servers from `.agents/mcp_config.json`. If you also install the plugin (setup offers it, so the toolkit works in other folders), the rules load twice inside the clone. Run `agy plugin disable travel-hacker` while you work here if that bothers you. API keys come from your shell environment, and LiteAPI works the same way as in the [plugin install](#antigravity).
+
+To check the plugin the way Antigravity loads it, run `agy plugin validate .` from the repo root. It should report 0 errors. Four warnings are expected, because `.mcp.json`, `mcp.json`, the root `plugin.json`, and the root `AGENTS.md` belong to other tools.
 
 ## What's Included
 
@@ -412,7 +442,7 @@ Skills are markdown files that give your AI specialized travel-hacking capabilit
 - **Tool skills** (`duffel`, `seats-aero`, `southwest`, etc.) wrap APIs, browser automation, and external tools. They contain endpoint documentation, curl examples, useful jq filters, and step-by-step usage instructions.
 - **Reference skills** (`flight-search-strategy`, `points-valuations`, `alliances`, `lessons-learned`, etc.) carry the institutional knowledge that decides when and how to use the tool skills. They contain the workflow rules, lookup tables, and hard-won lessons that prevent common mistakes.
 
-OpenCode, Claude Code, and Codex can all load them. Skills use **progressive disclosure**: each one's name and short description are loaded into context at session start. The agent reads the full SKILL.md only when it decides to use a skill. This keeps the always-loaded context small and lets the toolkit grow without bloating the agent's prompt.
+OpenCode, Claude Code, Codex, and Antigravity can all load them. Skills use **progressive disclosure**: each one's name and short description are loaded into context at session start. The agent reads the full SKILL.md only when it decides to use a skill. This keeps the always-loaded context small and lets the toolkit grow without bloating the agent's prompt.
 
 The `skills/` directory is the canonical source. The setup script either:
 - Installs a Codex plugin that points at the repo's skills and MCP config
@@ -426,24 +456,26 @@ MCP (Model Context Protocol) servers give your AI real-time tools it can call di
 - `.mcp.json` for Claude Code (auto-discovered from the repo root)
 - `plugins/travel-hacking-toolkit/.mcp.json` for Codex plugin installs
 - `mcp.json` for Hermes Agent (Agent Plugins v1, keyless servers only)
+- `mcp_config.json` for Antigravity plugin installs, and an identical `.agents/mcp_config.json` for Antigravity in a clone
 
-Skiplagged, Kiwi.com, Trivago, Ferryhopper, and Airbnb need no keys. LiteAPI is also a remote server but needs an API key configured in your settings.
+Skiplagged, Kiwi.com, Trivago, Ferryhopper, and Airbnb need no keys. LiteAPI is also a remote server but needs an API key configured in your settings. Antigravity MCP configs don't expand environment variables, so LiteAPI ships disabled there. See the [Antigravity install](#antigravity) to add it with your key.
 
 #### Pinning the Airbnb MCP server
 
-Airbnb is the one server that runs locally: `npx` downloads `@openbnb/mcp-server-airbnb` from npm and runs it at session start. Claude Code and OpenCode start it with your full shell environment, which after `setup-keys.sh` includes every travel and bank credential, so an unpinned `@latest` would run whatever the newest npm release is with those variables visible to it. The four configs therefore pin one exact version, and the server no longer passes `--ignore-robots-txt` (it now honours Airbnb's robots.txt, so some requests may be refused).
+Airbnb is the one server that runs locally: `npx` downloads `@openbnb/mcp-server-airbnb` from npm and runs it at session start. Claude Code and OpenCode start it with your full shell environment, which after `setup-keys.sh` includes every travel and bank credential, so an unpinned `@latest` would run whatever the newest npm release is with those variables visible to it. The configs therefore pin one exact version, and the server no longer passes `--ignore-robots-txt` (it now honours Airbnb's robots.txt, so some requests may be refused).
 
 The configs pin `@openbnb/mcp-server-airbnb@0.3.0` (checked 2026-12-05). To move to a newer release:
 
 ```bash
 npm view @openbnb/mcp-server-airbnb version          # newest published version
 npm view @openbnb/mcp-server-airbnb time --json      # publish dates, to pick a release that has been out a while
-# then replace 0.3.0 with that version in all four files:
-#   .mcp.json, plugins/travel-hacking-toolkit/.mcp.json, opencode.json, mcp.json
-python3 -m unittest discover -s scripts/tests        # checks all four use the same pinned version
+# then replace 0.3.0 with that version in all six files:
+#   .mcp.json, plugins/travel-hacking-toolkit/.mcp.json, opencode.json, mcp.json,
+#   mcp_config.json, .agents/mcp_config.json
+python3 -m unittest discover -s scripts/tests        # checks all six use the same pinned version
 ```
 
-To upgrade later, review the release on GitHub, change the version in all four files, and rerun the test. To keep your other credentials away from it entirely, start your agent from a shell that has not loaded them, or (macOS/Linux, Claude Code) change the Airbnb entry to `"command": "env", "args": ["-i", "PATH=${PATH}", "HOME=${HOME}", "npx", "-y", "@openbnb/mcp-server-airbnb@<version>"]`.
+To upgrade later, review the release on GitHub, change the version in all six files, and rerun the test. To keep your other credentials away from it entirely, start your agent from a shell that has not loaded them, or (macOS/Linux, Claude Code) change the Airbnb entry to `"command": "env", "args": ["-i", "PATH=${PATH}", "HOME=${HOME}", "npx", "-y", "@openbnb/mcp-server-airbnb@<version>"]`.
 
 **Why Codex needs a plugin:** OpenCode and Claude Code both auto-discover MCP servers from a repo-local config file. Codex doesn't. It only loads MCP servers from `~/.codex/config.toml` or from an installed plugin. The toolkit ships a Codex plugin (under `plugins/travel-hacking-toolkit/`) that bundles the MCP config so Codex users get the same out-of-the-box experience as the other two tools. `setup.sh` wires this up automatically when you select the Codex option.
 
@@ -527,17 +559,23 @@ travel-hacking-toolkit/
 ├── .claude-plugin/
 │   ├── plugin.json                 # Claude Code plugin manifest (this is the install root)
 │   └── marketplace.json            # Claude Code marketplace catalog
+├── .antigravity-plugin/
+│   └── plugin.json                 # Antigravity plugin manifest (repo root is the plugin root)
 ├── .agents/
 │   ├── plugins/marketplace.json    # Codex marketplace catalog
-│   └── skills -> ../skills         # Codex auto-discovery (no plugin install needed)
-├── AGENTS.md -> CLAUDE.md          # OpenCode project instructions (symlink)
+│   ├── mcp_config.json             # Antigravity workspace MCP config (copy of mcp_config.json)
+│   └── skills -> ../skills         # Codex and Antigravity auto-discovery (no plugin install needed)
+├── AGENTS.md -> CLAUDE.md          # OpenCode/Antigravity project instructions (symlink)
 ├── CLAUDE.md                       # Project instructions, agent system prompt (frontmatter at top)
 ├── agents/
 │   └── travel-hacker.md            # Plugin agent file (auto-synced from CLAUDE.md)
+├── rules/
+│   └── AGENTS.md                   # Antigravity plugin rule (auto-synced from CLAUDE.md, no frontmatter)
 ├── opencode.json                   # OpenCode MCP server config
 ├── .mcp.json                       # Claude Code MCP server config
 ├── plugin.json                     # Agent Plugins v1 manifest (Hermes Agent)
 ├── mcp.json                        # Agent Plugins v1 MCP config (Hermes Agent)
+├── mcp_config.json                 # Antigravity plugin MCP server config
 ├── .env.example                    # API key template (OpenCode/Codex clone path)
 ├── .claude/
 │   └── skills -> ../skills         # Symlink to skills
@@ -644,13 +682,13 @@ travel-hacking-toolkit/
 │   ├── setup.cmd                   # Windows launcher (invokes setup.ps1)
 │   ├── setup-keys.sh               # Standalone API key setup (no clone needed; curl|bash works)
 │   ├── setup-keys.ps1              # Standalone API key setup (PowerShell)
-│   ├── sync-agent.sh               # Copies CLAUDE.md to agents/travel-hacker.md (Claude plugin)
+│   ├── sync-agent.sh               # Copies CLAUDE.md to agents/travel-hacker.md and rules/AGENTS.md
 │   ├── install-hooks.sh            # Installs git hooks from scripts/hooks/ (run by setup.sh)
 │   ├── smoke-test.sh               # Static + agent integration tests
 │   ├── gen-skill-tables.sh         # Regenerates skill tables in README.md and llms.txt
 │   ├── check-data-freshness.sh     # Validates data/*.json TTLs
 │   └── hooks/
-│       └── pre-commit              # Auto-syncs agents/travel-hacker.md when CLAUDE.md is staged
+│       └── pre-commit              # Auto-syncs agents/travel-hacker.md and rules/AGENTS.md when CLAUDE.md is staged
 └── LICENSE                         # MIT
 ```
 

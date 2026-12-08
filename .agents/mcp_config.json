@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "skiplagged": {
+      "serverUrl": "https://mcp.skiplagged.com/mcp"
+    },
+    "kiwi": {
+      "serverUrl": "https://mcp.kiwi.com"
+    },
+    "trivago": {
+      "serverUrl": "https://mcp.trivago.com/mcp"
+    },
+    "ferryhopper": {
+      "serverUrl": "https://mcp.ferryhopper.com/mcp"
+    },
+    "liteapi": {
+      "serverUrl": "https://mcp.liteapi.travel/api/mcp",
+      "disabled": true
+    },
+    "airbnb": {
+      "command": "npx",
+      "args": ["-y", "@openbnb/mcp-server-airbnb@0.3.0"]
+    },
+    "seats-aero": {
+      "serverUrl": "https://seats.aero/mcp"
+    }
+  }
+}

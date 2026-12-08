@@ -15,12 +15,13 @@ echo "Which AI coding tool do you use?"
 echo "  1) OpenCode"
 echo "  2) Claude Code"
 echo "  3) Codex"
-echo "  4) All"
+echo "  4) Antigravity"
+echo "  5) All"
 echo ""
-read -rp "Choice [1-4]: " TOOL_CHOICE
+read -rp "Choice [1-5]: " TOOL_CHOICE
 
 case "$TOOL_CHOICE" in
-  1|2|3|4) ;;
+  1|2|3|4|5) ;;
   *)
     echo "Invalid choice. Exiting."
     exit 1
@@ -30,6 +31,7 @@ esac
 USE_OPENCODE=0
 USE_CLAUDE=0
 USE_CODEX=0
+USE_ANTIGRAVITY=0
 
 case "$TOOL_CHOICE" in
   1)
@@ -42,9 +44,13 @@ case "$TOOL_CHOICE" in
     USE_CODEX=1
     ;;
   4)
+    USE_ANTIGRAVITY=1
+    ;;
+  5)
     USE_OPENCODE=1
     USE_CLAUDE=1
     USE_CODEX=1
+    USE_ANTIGRAVITY=1
     ;;
 esac
 
@@ -65,6 +71,12 @@ setup_api_keys() {
   if [ "$USE_CLAUDE" -eq 1 ]; then
     echo "  Claude Code reads API keys from your shell environment, not from a config file."
     echo "  Use scripts/setup-keys.sh after this finishes (or run /travel-hacker:getting-started inside Claude Code)."
+  fi
+
+  if [ "$USE_ANTIGRAVITY" -eq 1 ]; then
+    echo "  Antigravity skills read API keys from your shell environment too. Use scripts/setup-keys.sh."
+    echo "  LiteAPI is the exception: Antigravity MCP configs don't expand environment variables,"
+    echo "  so its server ships disabled. See the README's Antigravity section to add it with your key."
   fi
 
   echo ""
@@ -265,6 +277,30 @@ PY
   echo "  Launch Codex from this repo after running: source .env"
 }
 
+# Antigravity reads .agents/ (skills, mcp_config.json) and AGENTS.md from this
+# clone with no install. Installing the plugin as well makes the toolkit
+# available in every workspace. `agy plugin install` copies the folder, so
+# rerun it after pulling updates.
+offer_antigravity_plugin() {
+  echo ""
+  echo "Antigravity loads the toolkit from this directory with no install."
+  if ! command -v agy &>/dev/null; then
+    echo "  agy not found on PATH. To use the toolkit in every workspace later, run:"
+    echo "    agy plugin install \"$REPO_DIR\""
+    return 0
+  fi
+  read -rp "Also install it as an Antigravity plugin (available in any workspace)? [y/N]: " AG_CHOICE
+  if [[ "$AG_CHOICE" == "y" || "$AG_CHOICE" == "Y" ]]; then
+    if agy plugin install "$REPO_DIR"; then
+      echo "  Installed. Rerun 'agy plugin install \"$REPO_DIR\"' after pulling updates."
+    else
+      echo "  agy plugin install failed. Check: agy plugin validate \"$REPO_DIR\"" >&2
+    fi
+  else
+    echo "  Skipped."
+  fi
+}
+
 # --- Run ---
 setup_api_keys
 install_atlas_deps
@@ -277,6 +313,10 @@ bash "$REPO_DIR/scripts/install-hooks.sh" 2>&1 | sed 's/^/  /' || true
 
 if [ "$USE_CODEX" -eq 1 ]; then
   install_codex_plugin
+fi
+
+if [ "$USE_ANTIGRAVITY" -eq 1 ]; then
+  offer_antigravity_plugin
 fi
 
 if [ "$USE_OPENCODE" -eq 1 ] || [ "$USE_CLAUDE" -eq 1 ]; then
@@ -297,15 +337,18 @@ fi
 if [ "$USE_CODEX" -eq 1 ]; then
   echo "  Codex:       source .env && codex"
 fi
+if [ "$USE_ANTIGRAVITY" -eq 1 ]; then
+  echo "  Antigravity: agy (or open this folder in the Antigravity App or IDE)"
+fi
 
 echo ""
 
 if [ "$USE_OPENCODE" -eq 1 ] || [ "$USE_CODEX" -eq 1 ]; then
   echo "Add your API keys:  edit .env"
 fi
-if [ "$USE_CLAUDE" -eq 1 ]; then
-  echo "Add your API keys:  set them in your shell rc (~/.zshrc or ~/.bashrc),"
-  echo "                    or run /travel-hacker:getting-started inside Claude Code."
+if [ "$USE_CLAUDE" -eq 1 ] || [ "$USE_ANTIGRAVITY" -eq 1 ]; then
+  echo "Add your API keys:  set them in your shell rc (~/.zshrc or ~/.bashrc)"
+  echo "                    with scripts/setup-keys.sh, or run /travel-hacker:getting-started."
 fi
 
 echo ""
