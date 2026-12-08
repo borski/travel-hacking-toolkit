@@ -13,7 +13,7 @@ seats-aero	flights	Award availability across 27 mileage programs. Partner API, p
 seatmaps	flights	Aircraft seat maps, cabin dimensions, seat recommendations.	None (requires agent-browser)	
 southwest	flights	SW fare classes, points pricing, Companion Pass. Change flight price drop monitor.	None (requires Patchright)	ghcr.io/borski/sw-fares
 amex-travel	portals	Amex MR portal for flights, hotels, IAP discounts, FHR/THC benefits. Requires Platinum.	None (requires Patchright)	ghcr.io/borski/amex-travel
-bilt	portals	Bilt Rewards travel portal for hotels and flights. 1.25 cpp on Bilt Points. Home Away From Home properties give $300+ in benefits to Gold/Platinum members.	None (public API)	
+bilt	portals	Bilt Rewards travel portal. Flight search works unauthenticated and returns Southwest. 1.25 cpp on Bilt Points. Hotel endpoints went behind auth in Nov 2026.	None for flights. Hotels require an authenticated session (not supported).	
 chase-travel	portals	Chase UR portal for flights, hotels, Points Boost, Edit benefits. Requires Sapphire.	None (requires Patchright)	ghcr.io/borski/chase-travel
 premium-hotels	hotels	Search 4,659 Amex FHR/THC + Chase Edit hotels by city. Stacking opportunities.	None (local data)	
 rapidapi	hotels	Booking.com hotel prices.	RapidAPI	
@@ -24,6 +24,7 @@ american-airlines	loyalty	AAdvantage balance and elite status. AwardWallet does 
 awardwallet	loyalty	All loyalty balances, elite status, history.	AwardWallet Business	
 transfer-partners	loyalty	Cheapest transfer path from credit card points to mileage programs.	None (local data)	
 wheretocredit	loyalty	Mileage earning rates by airline and booking class across 50+ programs.	None (free)	
+status-matcher	loyalty	Live crowdsourced status match reports from statusmatcher.com. Finds programs that recently matched the status you hold.	None (public site)	
 atlas-obscura	destinations	Hidden gems and unusual attractions near any destination.	None (free)	
 scandinavia-transit	destinations	Trains, buses, ferries in Norway, Sweden, and Denmark. Includes Danish fare/zone pricing.	Entur + Trafiklab + Rejseplanen	
 tripadvisor	destinations	Hotel ratings, restaurant search, attraction reviews, nearby search via Terra API.	TripAdvisor	
@@ -42,5 +43,7 @@ booking-guidance	reference	The booking flow, hold-before-transfer rule, phone nu
 lessons-learned	reference	Hard-won knowledge from real searches. The mandatory Seats.aero workflow, Southwest specifics, Companion Pass math, source accuracy, small-market caveats, Duffel limitations. Load before any award flight search.		
 round-the-world	reference	RTW + Pacific Circle + Asia-Pacific Circle + regional distance-award reference. 13 active programs, 4 discontinued.		
 status-match	reference	Per-program status match rules with lifetime / once-per-N-years warnings, free vs paid concierge distinction, real fees, plus card-granted renewable status as the alternative.		
+avios	reference	Avios family rules. Move Avios, cheapest routes in from US currencies, Iberia off-peak, Qatar as a Seats.aero hint, Finnair fixed chart, cancellation fees.		
+flying-blue	reference	Flying Blue awards. Light, Standard and Flex fares, Promo Rewards timing, phone holds, child discount, Family pooling, 1 to 1 US transfer partners.		
 vrbo	hotels	VRBO whole-home, condo, and cabin search via Patchright. Complements Airbnb for group stays.	None (requires Patchright)	ghcr.io/borski/vrbo
 rooms-aero	hotels	Hotel award search across 7 loyalty programs via rooms.aero. Uses the same seats.aero key.	Seats.aero Pro or Partner	

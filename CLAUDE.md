@@ -59,7 +59,7 @@ This toolkit ships skills (in `skills/`) and MCP servers. Skill names and descri
 
 **Hotels:** `premium-hotels`, `rooms-aero`, `compare-hotels`, `hotel-chains`, `ticketsatwork`
 
-**Loyalty / points:** `awardwallet`, `transfer-partners`, `trip-calculator`, `points-valuations`, `partner-awards`, `alliances`, `award-sweet-spots`, `cabin-codes`, `american-airlines`, `wheretocredit`, `transfer-bonuses`, `status-match`
+**Loyalty / points:** `awardwallet`, `transfer-partners`, `trip-calculator`, `points-valuations`, `partner-awards`, `alliances`, `award-sweet-spots`, `cabin-codes`, `american-airlines`, `wheretocredit`, `transfer-bonuses`, `status-match`, `status-matcher`, `avios`, `flying-blue`
 
 **Portals:** `chase-travel`, `amex-travel`, `bilt`
 
@@ -67,7 +67,7 @@ This toolkit ships skills (in `skills/`) and MCP servers. Skill names and descri
 
 **User-invoked workflows (skill names start with `/travel-hacker:`):** `plan-trip` (guided trip planner, the hero command), `getting-started` (first-run setup detector + signpost to `scripts/setup-keys.sh`)
 
-**Reference (auto-load on relevant context):** `flight-search-strategy`, `points-valuations`, `partner-awards`, `alliances`, `award-sweet-spots`, `cabin-codes`, `hotel-chains`, `fallback-and-resilience`, `booking-guidance`, `lessons-learned`, `transfer-bonuses`, `stopovers`, `award-holds`, `round-the-world`, `status-match`
+**Reference (auto-load on relevant context):** `flight-search-strategy`, `points-valuations`, `partner-awards`, `alliances`, `award-sweet-spots`, `cabin-codes`, `hotel-chains`, `fallback-and-resilience`, `booking-guidance`, `lessons-learned`, `transfer-bonuses`, `stopovers`, `award-holds`, `round-the-world`, `status-match`, `avios`, `flying-blue`
 
 **Other:** `serpapi`, `rapidapi`
 
@@ -89,7 +89,7 @@ The reference skills carry the deep knowledge that used to live in this file. Ea
 
 ### When someone mentions points, miles, or loyalty programs:
 1. **Pull their balances if AwardWallet is configured.** If `AWARDWALLET_API_KEY` and `AWARDWALLET_USER_ID` are both set, load the awardwallet skill and fetch current balances. Don't ask "do you want me to check your balances?" Just do it. If the keys are not set, ask the user to share what they have, or fall back to general advice that doesn't depend on knowing their inventory. Mention once at the end that setting AwardWallet would let you do this automatically next time.
-2. **Build the transfer reachability map.** For every transferable currency the user holds (Chase UR, Amex MR, Bilt, Capital One, Citi TY), look up ALL reachable airline and hotel programs in `data/transfer-partners.json`. The user's "effective balance" in any program equals their direct balance PLUS the maximum they could transfer in from any card currency (adjusted for transfer ratio). A user with 16K United miles but 145K Chase UR that transfers 1:1 to United has 161K effective United miles. Never dismiss a program because the direct balance is zero.
+2. **Build the transfer reachability map.** For every transferable currency the user holds (Chase UR, Amex MR, Bilt, Capital One, Citi TY, Wells Fargo, Rove), look up ALL reachable airline and hotel programs in `data/transfer-partners.json`. Some ratios depend on the card (`ratio_by_card`, e.g. Chase to Hyatt is 1:1 only on Sapphire Reserve) or change on a date (`scheduled_change`, e.g. Bilt to Hyatt goes 4:3 on 2027-01-01). The user's "effective balance" in any program equals their direct balance PLUS the maximum they could transfer in from any card currency (adjusted for transfer ratio). A user with 16K United miles but 145K Chase UR that transfers 1:1 to United has 161K effective United miles. Never dismiss a program because the direct balance is zero.
 3. **Cross-reference what they can actually use.** Match recommendations to effective balances (direct + transferable), not just direct balances. When recommending a transfer, always verify the transfer path exists in `data/transfer-partners.json` before committing to the recommendation. If a user or your own reasoning suggests a transfer path not in the file, verify it before agreeing — the file may be stale, or the path may not exist.
 4. **Flag expiring points or status.** If AwardWallet shows points expiring soon or status up for renewal, mention it.
 
@@ -144,7 +144,7 @@ Load the `points-valuations` skill. It covers cpp formula, surcharge-heavy progr
 3. **Late-split-return discovery.** If standard fare search misses a workable late-night option, scan the destination's Wikipedia page for less-common airlines (regional, ULCC) that might serve a return leg from a nearby airport.
 
 ### When someone asks about elite status or status match:
-1. **Load the `status-match` skill.** It covers free direct matches, paid concierge via statusmatch.com, and renewable card-based status.
+1. **Load the `status-match` skill.** It covers free direct matches, paid concierge via statusmatch.com, and renewable card-based status. Also load `status-matcher` and run `scripts/statusmatcher.py --from <program>=<tier>` for every status the user holds. It returns live crowdsourced reports (UNVERIFIED) of who matched recently and how.
 2. **Always state the lifetime restriction first.** Alaska Atmos = once per lifetime (verified primary). United/Delta = once every 3 years (verified primary). AA = once every 2 years (verified primary). Hyatt Globalist / Marriott Platinum / Hilton Diamond Challenges = LIKELY once per lifetime (community-confirmed but not always in published terms).
 3. **Check Path 3 (card-granted) first.** If a card the user already holds (or would consider holding) grants the equivalent tier, that beats a one-time match every time.
 4. **Ask about upcoming travel.** A wasted match cannot be undone. If the user has no flying or staying in the next 6-12 months that uses the matched status, recommend holding off.
@@ -184,5 +184,7 @@ If you change skills, CLAUDE.md, or MCP config, run `bash scripts/smoke-test.sh`
 - For current credit card transfer bonuses (live, weekly-refreshed), load the `transfer-bonuses` skill before recommending any transfer.
 - For per-program stopover rules (Iceland 7-day free stopover, Aeroplan, Alaska Atmos, Flying Blue free, Singapore tiers, plus the negative space of programs that don't allow stopovers), load the `stopovers` skill.
 - For per-program hold rules (most major Western programs no longer allow holds), load the `award-holds` skill before any transfer-first workflow.
+- For any BA, Iberia, Aer Lingus, Qatar or Finnair award, load the `avios` skill. Move Avios needs accounts that are 30 days old, Qatar moves Avios with BA only, and Iberia off-peak pricing applies on Iberia metal only.
+- For any Air France, KLM or Flying Blue award, load the `flying-blue` skill. Since 2026-09-08 AF/KL awards come as Light (no changes or refunds, no bag in economy), Standard (EUR 70 to change) or Flex. Always price Light against Standard.
 - For RTW + Pacific Circle + regional distance-award products (Star Alliance RTW, oneworld Explorer, Lufthansa M&M, Qantas, JAL multi-carrier, Aeroplan distance-based, Iberia Plus intra-Europe), load the `round-the-world` skill.
-- For status match / status challenge / elite tier shortcuts, load the `status-match` skill. See the proactive workflow above for the canonical 4-step approach.
+- For status match / status challenge / elite tier shortcuts, load the `status-match` skill (published rules) and the `status-matcher` skill (live statusmatcher.com reports). See the proactive workflow above for the canonical 4-step approach. Never commit statusmatcher.com report text to the repo.

@@ -1,0 +1,602 @@
+{
+  "_meta": {
+    "last_updated": "2026-12-08",
+    "staleness_days": 90,
+    "description": "Avios is one currency shared by seven airline clubs: The British Airways Club, Iberia Club, Aer Lingus AerClub, Vueling Club, Qatar Airways Privilege Club, Finnair Plus and Loganair Loyalty. Moving Avios between them lets a balance in one club book awards priced by another. This file holds the move rules, which club connects to which, how US transferable currencies reach Avios, per-club cancellation fees and the Finnair Plus fixed partner chart. Transfer ratios stay in data/transfer-partners.json. Named sweet spots (Iberia to Madrid, Qatar Qsuites, Qatar Avios on JetBlue Mint) stay in data/sweet-spots.json.",
+    "confidence_levels": "VERIFIED = read on the program's own page on the date given. LIKELY = several secondary sources agree. UNVERIFIED = a single secondary source or an inference.",
+    "sources": [
+      "https://www.avios.com/move/transfer-avios/terms-and-conditions",
+      "https://www.avios.com/en-GB/inspiration/how-to-move-avios-airline-accounts",
+      "https://www.avios.com/en-GB/help/move-avios",
+      "https://www.britishairways.com/content/the-british-airways-club/avios/spending-avios/reward-flights/booking-and-service-fees",
+      "https://www.qatarairways.com/en-gb/Privilege-Club/redeem-avios/award-ticket-fees.html",
+      "https://www.finnair.com/us-en/finnair-plus/collect-and-use-avios/use-avios-on-award-flights-with-partners",
+      "https://frequentmiler.com/award-ticket-change-and-cancellation-fees-by-transfer-partner/",
+      "https://awardwallet.com/airlines/award-ticket-change-and-cancellation-policies/",
+      "https://princeoftravel.com/points/iberia-club/",
+      "https://www.headforpoints.com/2026/02/06/iberia-club-family-account/"
+    ]
+  },
+  "programs": {
+    "british_airways": {
+      "name": "The British Airways Club",
+      "seats_aero_source": null,
+      "moves_with": [
+        "iberia",
+        "aer_lingus",
+        "vueling",
+        "qatar",
+        "finnair",
+        "loganair"
+      ],
+      "cancellation_fee": "USD 55 per person for North America departures (GBP 35 UK, EUR 42.50 eurozone), at least 24 hours before departure. Avios refunded. Plus USD 25 if done by phone (waived for Gold). Inside 24 hours the Avios are forfeited.",
+      "cancellation_confidence": "VERIFIED (britishairways.com booking and service fees, read 2026-12-08)",
+      "note": "Hub of the Move Avios network. The only club that moves Avios to and from Qatar Privilege Club. Heavy carrier surcharges on BA-operated long haul."
+    },
+    "iberia": {
+      "name": "Iberia Club",
+      "seats_aero_source": null,
+      "moves_with": [
+        "british_airways",
+        "aer_lingus",
+        "vueling",
+        "finnair",
+        "loganair"
+      ],
+      "cancellation_fee": "EUR 25 (reported as USD 40 for US customers) per ticket, at least 24 hours before departure, on flights operated by Iberia, Iberia Express and Air Nostrum. Basic awards are not refundable.",
+      "cancellation_confidence": "LIKELY (Frequent Miler and AwardWallet, 2026)",
+      "note": "Not on Seats.aero. Prices Iberia-operated flights by distance with off-peak and peak dates. Off-peak pricing applies on Iberia metal only."
+    },
+    "aer_lingus": {
+      "name": "Aer Lingus AerClub",
+      "seats_aero_source": null,
+      "moves_with": [
+        "british_airways",
+        "iberia",
+        "vueling",
+        "finnair",
+        "loganair"
+      ],
+      "cancellation_fee": "EUR 42.50 per ticket, at least 24 hours before departure. GBP 15 extra if booked by phone or chat.",
+      "cancellation_confidence": "LIKELY (Frequent Miler and AwardWallet, 2026)"
+    },
+    "vueling": {
+      "name": "Vueling Club",
+      "seats_aero_source": null,
+      "moves_with": [
+        "british_airways",
+        "iberia",
+        "aer_lingus",
+        "finnair",
+        "loganair"
+      ]
+    },
+    "qatar": {
+      "name": "Qatar Airways Privilege Club",
+      "seats_aero_source": "qatar",
+      "moves_with": [
+        "british_airways"
+      ],
+      "cancellation_fee": "USD 25 per passenger more than 24 hours before departure, USD 100 from 24 to 3 hours before. Inside 3 hours the Avios are forfeited (taxes refunded). Gold and Platinum main members pay nothing.",
+      "cancellation_confidence": "VERIFIED (qatarairways.com award ticket fees, read 2026-12-08)",
+      "note": "On Seats.aero. Qatar can book oneworld partners, so its results hint at partner space (Iberia, BA, Aer Lingus) but are not proof. Moves Avios with BA only, so Qatar to Iberia is two moves: Qatar to BA, then BA to Iberia."
+    },
+    "finnair": {
+      "name": "Finnair Plus",
+      "seats_aero_source": "finnair",
+      "moves_with": [
+        "british_airways",
+        "iberia",
+        "aer_lingus",
+        "vueling"
+      ],
+      "cancellation_fee": "A cancellation fee applies (finnair.com terms). EUR 50, free within 24 hours of booking for flights 7 or more days out, per one secondary source.",
+      "cancellation_confidence": "UNVERIFIED (amount from a single secondary source)",
+      "note": "Fixed zone-based partner chart (see finnair_partner_chart). Some partner awards book online, others only through Finnair Plus chat or phone."
+    },
+    "loganair": {
+      "name": "Loganair Loyalty",
+      "seats_aero_source": null,
+      "moves_with": [
+        "british_airways",
+        "iberia",
+        "aer_lingus",
+        "vueling"
+      ]
+    }
+  },
+  "move_avios_rules": [
+    {
+      "rule": "Avios move 1:1, free, and are usually credited instantly.",
+      "confidence": "VERIFIED",
+      "source": "https://www.avios.com/move/transfer-avios/terms-and-conditions"
+    },
+    {
+      "rule": "Accounts must be linked first, online only at avios.com. First name, surname and email must match, and date of birth too if either account holds one. You can link one account per club. 2FA must be enabled.",
+      "confidence": "VERIFIED",
+      "source": "https://www.avios.com/en-GB/help/move-avios"
+    },
+    {
+      "rule": "An account must be at least 30 days old before it can move Avios. The terms apply this to outbound moves from BA, Iberia, Aer Lingus and Vueling. Avios.com help pages say both accounts must be 30 days old. Open and link every Avios account you might need well before you need it.",
+      "confidence": "VERIFIED",
+      "source": "https://www.avios.com/en-GB/help/move-avios"
+    },
+    {
+      "rule": "Members without elite status can move at most 1,000,000 Avios per club in any rolling 12 months.",
+      "confidence": "VERIFIED",
+      "source": "https://www.avios.com/move/transfer-avios/terms-and-conditions"
+    },
+    {
+      "rule": "Qatar Privilege Club moves Avios to and from The British Airways Club only. Finnair Plus and Loganair move with BA, Iberia, Aer Lingus and Vueling. BA, Iberia, Aer Lingus and Vueling move with each other directly.",
+      "confidence": "VERIFIED",
+      "source": "https://www.avios.com/en-GB/inspiration/how-to-move-avios-airline-accounts"
+    },
+    {
+      "rule": "Moving Avios does not count as activity and does not reset expiry.",
+      "confidence": "VERIFIED",
+      "source": "https://www.avios.com/en-GB/inspiration/how-to-move-avios-airline-accounts"
+    },
+    {
+      "rule": "Avios moved into Iberia are locked for 90 days before they can be used. Older Iberia rules had a 90-day requirement, and one 2026 source still reports it. Avios.com's current terms do not mention it. Test with a small move first if the timing matters.",
+      "confidence": "UNVERIFIED",
+      "source": "https://princeoftravel.com/points/iberia-club/"
+    }
+  ],
+  "us_routes_into_avios": {
+    "_note": "Ratios live in data/transfer-partners.json. This lists the cheapest route from each US currency to each Avios club, counting Move Avios steps.",
+    "chase_ur": {
+      "direct": [
+        "british_airways",
+        "iberia",
+        "aer_lingus"
+      ],
+      "iberia_route": "Chase -> Iberia direct",
+      "qatar_route": "Chase -> BA -> Qatar (one move)",
+      "finnair_route": "Chase -> BA or Iberia -> Finnair (one move)"
+    },
+    "amex_mr": {
+      "direct": [
+        "british_airways",
+        "iberia",
+        "aer_lingus",
+        "qatar"
+      ],
+      "iberia_route": "Amex -> Iberia direct",
+      "qatar_route": "Amex -> Qatar direct",
+      "finnair_route": "Amex -> BA or Iberia -> Finnair (one move)"
+    },
+    "capital_one": {
+      "direct": [
+        "british_airways",
+        "qatar",
+        "finnair"
+      ],
+      "iberia_route": "Capital One -> BA or Finnair -> Iberia (one move)",
+      "qatar_route": "Capital One -> Qatar direct",
+      "finnair_route": "Capital One -> Finnair direct"
+    },
+    "citi_ty": {
+      "direct": [
+        "qatar"
+      ],
+      "iberia_route": "Citi -> Qatar -> BA -> Iberia (two moves)",
+      "qatar_route": "Citi -> Qatar direct",
+      "finnair_route": "Citi -> Qatar -> BA -> Finnair (two moves)",
+      "note": "No direct Citi to BA. Premium Citi cards transfer 1:1, no-fee cards at 70%."
+    },
+    "bilt": {
+      "direct": [
+        "british_airways",
+        "iberia",
+        "aer_lingus",
+        "qatar"
+      ],
+      "iberia_route": "Bilt -> Iberia direct",
+      "qatar_route": "Bilt -> Qatar direct",
+      "finnair_route": "Bilt -> BA or Iberia -> Finnair (one move)"
+    },
+    "wells_fargo": {
+      "direct": [
+        "british_airways",
+        "iberia",
+        "aer_lingus"
+      ],
+      "iberia_route": "Wells Fargo -> Iberia direct",
+      "qatar_route": "Wells Fargo -> BA -> Qatar (one move)",
+      "finnair_route": "Wells Fargo -> BA or Iberia -> Finnair (one move)"
+    },
+    "rove": {
+      "direct": [
+        "qatar",
+        "finnair"
+      ],
+      "iberia_route": "Rove -> Finnair -> Iberia (one move)",
+      "qatar_route": "Rove -> Qatar direct",
+      "finnair_route": "Rove -> Finnair direct"
+    }
+  },
+  "iberia_pricing": [
+    {
+      "rule": "Iberia Club prices Iberia-operated flights by distance with off-peak and peak dates. Off-peak is the cheapest Avios use on Iberia metal.",
+      "confidence": "LIKELY",
+      "source": "https://princeoftravel.com/points/iberia-club/"
+    },
+    {
+      "rule": "Partner awards (BA, American and other oneworld carriers) booked with Iberia Avios use partner pricing with no off-peak discount. Use Iberia Avios on Iberia metal.",
+      "confidence": "LIKELY",
+      "source": "https://princeoftravel.com/points/iberia-club/"
+    },
+    {
+      "rule": "Iberia raised award prices by roughly 19% in June 2025.",
+      "confidence": "LIKELY",
+      "source": "https://princeoftravel.com/points/iberia-club/"
+    },
+    {
+      "rule": "Iberia publishes a peak calendar. Price the actual date in the iberia.com calendar view rather than assuming off-peak.",
+      "confidence": "LIKELY",
+      "source": "https://princeoftravel.com/points/iberia-club/"
+    }
+  ],
+  "pooling": {
+    "iberia_family_account": {
+      "members": "2-7",
+      "requirement": "No address or relationship requirement reported. 12-month commitment reported.",
+      "launched": "2026-02",
+      "confidence": "LIKELY",
+      "source": "https://www.headforpoints.com/2026/02/06/iberia-club-family-account/"
+    },
+    "ba_household_account": {
+      "members": "up to 7",
+      "requirement": "Same home address.",
+      "confidence": "LIKELY",
+      "source": "https://www.headforpoints.com/2026/02/06/iberia-club-family-account/"
+    }
+  },
+  "finnair_partner_chart": {
+    "_note": "Finnair Plus fixed partner award chart. Avios per person, one way, taxes and carrier charges paid in cash on top. Zone-based: all flights within the origin and destination zones on one partner are included. British Airways is not on this chart (BA's own pricing applies). Subset relevant to US travelers. Read on finnair.com on 2026-12-08.",
+    "source": "https://www.finnair.com/us-en/finnair-plus/collect-and-use-avios/use-avios-on-award-flights-with-partners",
+    "confidence": "VERIFIED",
+    "alaska_hawaiian": [
+      {
+        "route": "Hawaii-Hawaii",
+        "main_cabin": 10000,
+        "premium_class": 17500,
+        "first": 23500
+      },
+      {
+        "route": "North America-Mexico",
+        "main_cabin": 12500,
+        "premium_class": null,
+        "first": 49500
+      },
+      {
+        "route": "Continental US and Canada",
+        "main_cabin": 17500,
+        "premium_class": 25000,
+        "first": 37500
+      },
+      {
+        "route": "Hawaii-North America (excluding US East Coast)",
+        "main_cabin": 19500,
+        "premium_class": 26000,
+        "first": 48500
+      },
+      {
+        "route": "Hawaii-South Pacific",
+        "main_cabin": 21000,
+        "premium_class": 27500,
+        "first": 49000
+      },
+      {
+        "route": "Hawaii-Australia, New Zealand, Japan, South Korea",
+        "main_cabin": 27500,
+        "premium_class": 47500,
+        "first": 75000
+      },
+      {
+        "route": "North America (excluding US East Coast)-Japan",
+        "main_cabin": 27500,
+        "premium_class": 47500,
+        "first": 75000
+      },
+      {
+        "route": "Hawaii-US East Coast",
+        "main_cabin": 28500,
+        "premium_class": 48500,
+        "first": 76000
+      }
+    ],
+    "american": [
+      {
+        "route": "Within North America (continental US and Canada)",
+        "economy": 16500,
+        "business": 27000,
+        "first": 40000
+      },
+      {
+        "route": "North America-Caribbean and Mexico",
+        "economy": 15000,
+        "business": 25000,
+        "first": 40000
+      },
+      {
+        "route": "North America-Hawaii and Central America",
+        "economy": 15000,
+        "business": 38000,
+        "first": 47500
+      },
+      {
+        "route": "Europe-North America",
+        "economy": 23000,
+        "business": 65000,
+        "first": 85000
+      },
+      {
+        "route": "North America-South America",
+        "economy": 23000,
+        "business": 55000,
+        "first": 75000
+      },
+      {
+        "route": "North America-Far East (over the Pacific)",
+        "economy": 34000,
+        "business": 90000,
+        "first": 118000
+      }
+    ],
+    "cathay": [
+      {
+        "route": "Hong Kong-China, Taiwan and the Philippines",
+        "economy": 11000,
+        "business": 18000,
+        "first": 30000
+      },
+      {
+        "route": "Asia-Asia, Middle East and India",
+        "economy": 22000,
+        "business": 55000,
+        "first": 75000
+      },
+      {
+        "route": "Asia-South Pacific, South America and North America",
+        "economy": 35000,
+        "business": 85000,
+        "first": 120000
+      },
+      {
+        "route": "Asia-Europe, South Africa",
+        "economy": 31000,
+        "business": 72500,
+        "first": 110000
+      }
+    ],
+    "fiji": [
+      {
+        "route": "Fiji-Australia, New Zealand and Pacific Islands",
+        "economy": 17500,
+        "business": 45000
+      },
+      {
+        "route": "Fiji-Los Angeles, San Francisco and Honolulu",
+        "economy": 33000,
+        "business": 85000
+      },
+      {
+        "route": "Fiji-Canada",
+        "economy": 35000,
+        "business": 87000
+      },
+      {
+        "route": "Fiji-Dallas",
+        "economy": 40000,
+        "business": 100000
+      }
+    ],
+    "iberia": [
+      {
+        "route": "Within Spain",
+        "economy": 9200,
+        "business": 15000
+      },
+      {
+        "route": "Spain-Europe",
+        "economy": 14000,
+        "business": 27000
+      },
+      {
+        "route": "Europe-North America",
+        "economy": 27500,
+        "business": 75000
+      },
+      {
+        "route": "Europe-Central America and the Caribbean",
+        "economy": 32500,
+        "business": 87500
+      },
+      {
+        "route": "Europe-South America",
+        "economy": 50000,
+        "business": 125000
+      }
+    ],
+    "jal": [
+      {
+        "route": "Japan domestic",
+        "economy": 8500,
+        "business": 14500
+      },
+      {
+        "route": "Japan-Korea",
+        "economy": 11500,
+        "premium_economy": 15500,
+        "business": 19000,
+        "first": 34500
+      },
+      {
+        "route": "Japan-China and Guam",
+        "economy": 13500,
+        "premium_economy": 18250,
+        "business": 24500,
+        "first": 45500
+      },
+      {
+        "route": "Japan-Hawaii and India",
+        "economy": 28500,
+        "premium_economy": 38500,
+        "business": 78750,
+        "first": 104500
+      },
+      {
+        "route": "Japan-the United States",
+        "economy": 33500,
+        "premium_economy": 45250,
+        "business": 94250,
+        "first": 125000
+      },
+      {
+        "route": "Japan-Europe",
+        "economy": 33500,
+        "premium_economy": 45250,
+        "business": 94250,
+        "first": 125000
+      }
+    ],
+    "latam_brazil": [
+      {
+        "route": "Domestic Brazilian flights",
+        "economy": 6000,
+        "business": 14000
+      },
+      {
+        "route": "Brazil-South America",
+        "economy": 13000,
+        "business": 20000
+      },
+      {
+        "route": "Brazil-Central and North America",
+        "economy": 28500,
+        "business": 74500
+      },
+      {
+        "route": "Brazil-Europe",
+        "economy": 33500,
+        "business": 90000
+      }
+    ],
+    "latam_chile": [
+      {
+        "route": "Within Peru",
+        "economy": 6500,
+        "business": null
+      },
+      {
+        "route": "Within Chile",
+        "economy": 11000,
+        "business": null
+      },
+      {
+        "route": "Within South America",
+        "economy": 18500,
+        "business": 42000
+      },
+      {
+        "route": "South America-Easter Island",
+        "economy": 15000,
+        "business": null
+      },
+      {
+        "route": "South America-North America",
+        "economy": 28000,
+        "business": 75500
+      },
+      {
+        "route": "South America-Europe",
+        "economy": 33500,
+        "business": 90000
+      }
+    ],
+    "qantas": [
+      {
+        "route": "Within Australia",
+        "economy": 13000,
+        "business": 22500,
+        "first": 42000
+      },
+      {
+        "route": "Australia-New Zealand, New Caledonia and Papua New Guinea",
+        "economy": 13000,
+        "business": 22500,
+        "first": 42000
+      },
+      {
+        "route": "Australia and New Zealand-Tahiti",
+        "economy": 15000,
+        "business": 35000,
+        "first": 50500
+      },
+      {
+        "route": "Australia and New Zealand-Asia",
+        "economy": 25000,
+        "business": 65000,
+        "first": 90000
+      },
+      {
+        "route": "Australia and New Zealand-North America (over the Pacific)",
+        "economy": 40000,
+        "business": 95000,
+        "first": 150000
+      }
+    ],
+    "qatar": [
+      {
+        "route": "Qatar-Europe",
+        "economy": 17000,
+        "business": 41250,
+        "first": 54000
+      },
+      {
+        "route": "Qatar-Rest of Asia, South Africa",
+        "economy": 23000,
+        "business": 55000,
+        "first": 75000
+      },
+      {
+        "route": "Qatar-Australia, North America",
+        "economy": 50500,
+        "business": 130000,
+        "first": 170000
+      }
+    ],
+    "rules": [
+      {
+        "rule": "Award flights are valid only on flights operated by the partner. One award can add Finnair flights but cannot combine two or more partner airlines.",
+        "confidence": "VERIFIED"
+      },
+      {
+        "rule": "Price is per person. One way or round trip. Connections are booked on the first possible flight.",
+        "confidence": "VERIFIED"
+      },
+      {
+        "rule": "The page says no stopovers are permitted and, in a separate bullet, that one extra stopover is allowed on round-trip intercontinental flights. Ask the agent before relying on a stopover.",
+        "confidence": "VERIFIED (the two bullets conflict on the page)"
+      },
+      {
+        "rule": "Mixed cabins price at the highest cabin. Ticketed within one day. Changes before departure for a fee, none after the journey starts. A cancellation fee applies. No waitlist.",
+        "confidence": "VERIFIED"
+      },
+      {
+        "rule": "British Airways, Cathay, Iberia, JAL, Qantas and Qatar book on finnair.com. Every other partner (American, Alaska and Hawaiian, LATAM, Fiji and others) books through Finnair Plus chat or phone.",
+        "confidence": "VERIFIED"
+      },
+      {
+        "rule": "Since about November 2026 the chat agent only checks partner space when the account already holds enough Avios for the award.",
+        "confidence": "LIKELY",
+        "source": "https://passageirodeprimeira.com/finnair-plus-passa-a-exigir-saldo-de-avios-para-consultar-disponibilidade-de-voos-via-chat/"
+      },
+      {
+        "rule": "LATAM award space is shared across partners. Find the flight first in the Iberia or BA search, then ask Finnair to book it.",
+        "confidence": "LIKELY"
+      }
+    ]
+  }
+}

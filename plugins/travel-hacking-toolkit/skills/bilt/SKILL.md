@@ -54,7 +54,7 @@ Bilt's travel search is built directly on top of [Duffel](https://duffel.com). A
 
 - **1.25 cpp** standard redemption rate on Bilt Points (1 USD = 80 points). One of the better fixed portal rates.
 - **Home Away From Home (HaFH)** is Bilt's premium hotel program. Gold and Platinum members get $300+ in benefits per stay (daily breakfast for two, $100 property credit, room upgrades on arrival, early check-in / late check-out, dedicated Virtuoso Travel Advisor).
-- **Bilt Points transfer 1:1** to Hyatt, Marriott, Hilton, IHG, United, AA, Air Canada Aeroplan, Air France/KLM, Virgin Atlantic, Cathay, Turkish, and more — so this portal is a 1.25 cpp "bottom-of-the-barrel" comparison point for transfer-partner award searches.
+- **Bilt Points transfer 1:1** to Marriott, Hilton, IHG, United, Atmos (Alaska + Hawaiian), Air Canada Aeroplan, Air France/KLM, Virgin Atlantic, Cathay, Turkish, JetBlue, and more (Hyatt is 1:1 through 2026-12-31, then 4:3 from 2027-01-01. Full list in `data/transfer-partners.json`) — so this portal is a 1.25 cpp "bottom-of-the-barrel" comparison point for transfer-partner award searches.
 - **Flights are Duffel-backed.** Same response shape as the [duffel skill](../duffel/SKILL.md). Same airlines, same fare classes, same segment structure.
 - **Bilt returns Southwest. Your own Duffel key probably does not.** See the Southwest section below. This is currently the single best reason to call Bilt for a cash flight search.
 - **No auth needed for flight search.** Browser automation, login, 2FA all unnecessary. Just curl. (Hotels are a different story, see Status above.)

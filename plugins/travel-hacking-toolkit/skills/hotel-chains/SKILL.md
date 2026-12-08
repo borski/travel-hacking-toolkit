@@ -33,7 +33,7 @@ When results contain properties from ANY of these chains, IMMEDIATELY pull Award
 - Marriott at 0.6-0.7cpp.
 - IHG at 0.5cpp across all sources. Almost always better to pay cash.
 
-Mention transfer opportunities. "Your Chase UR transfers 1:1 to Hyatt. That 25K/night Category 5 hotel is worth $375 in cash. That's 1.5cpp, between the 1.4 conservative floor and 1.7 ceiling. Decent but not exceptional."
+Mention transfer opportunities, using the card-specific ratio from `data/transfer-partners.json` (`ratio_by_card`, `scheduled_change`). "Your Sapphire Reserve transfers UR 1:1 to Hyatt. That 25K/night Category 5 hotel is worth $375 in cash. That's 1.5cpp, between the 1.4 conservative floor and 1.7 ceiling. Decent but not exceptional." On a Sapphire Preferred or Ink Business Preferred the same night takes about 34K UR (4:3), and Bilt moves to 4:3 on 2027-01-01.
 
 ## Booking Windows for Hotels
 
