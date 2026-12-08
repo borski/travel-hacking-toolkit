@@ -228,7 +228,7 @@ If premium databases show FHR/Edit properties in the city but the portal search 
 | `data/thc-properties.json` | THC property lookup |
 | `data/chase-edit-properties.json` | Chase Edit property lookup |
 | `data/hotel-chains.json` | Hotel chain to loyalty program mapping |
-| `data/points-valuations.json` | CPP valuations for points calculations |
+| `data/points-valuations.json` | CPP valuations for points calculations. Show its as-of date; check age with `python3 scripts/data_status.py age data/points-valuations.json` |
 
 ## Limitations
 

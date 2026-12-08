@@ -21,6 +21,8 @@ Search the American Express travel portal for flights and hotels via Patchright.
 pip install patchright && patchright install chromium
 ```
 
+> **Consider pinning this image before giving it credentials.** `ghcr.io/borski/amex-travel:latest` is a mutable tag and receives your Amex (`AMEX_USERNAME`/`AMEX_PASSWORD`) credentials. Pin it to a reviewed `@sha256:` digest or build it locally (see the README section "Pinning Docker images"). Pinned or locally built commands are not pre-approved, so they will ask for permission.
+
 Or use Docker (no local install needed):
 ```bash
 docker pull ghcr.io/borski/amex-travel:latest

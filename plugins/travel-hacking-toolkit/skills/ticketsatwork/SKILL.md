@@ -5,7 +5,7 @@ category: hotels
 summary: TicketsAtWork (EBG) corporate-perks portal. Hotels, theme park tickets, attractions, live events. Often beats portals by 10-30%.
 api_key: None (requires TaW account + Patchright)
 docker_image: ghcr.io/borski/ticketsatwork
-allowed-tools: Bash(docker *), Bash(python3 *)
+allowed-tools: Bash(python3 skills/ticketsatwork/scripts/search_hotels.py *), Bash(python3 skills/ticketsatwork/scripts/browse_tickets.py *), Bash(python3 skills/ticketsatwork/scripts/search_cars.py *), Bash(python3 scripts/search_hotels.py *), Bash(python3 scripts/browse_tickets.py *), Bash(python3 scripts/search_cars.py *), Bash(docker run --rm -e TAW_USER -e TAW_PASS ghcr.io/borski/ticketsatwork *), Bash(docker pull ghcr.io/borski/ticketsatwork:latest)
 ---
 
 # TicketsAtWork
@@ -47,6 +47,8 @@ Form-based email + password. The skill submits the login form via JavaScript dir
 The visible "Sign in / Register" UI requires modal interactions that Patchright handles unreliably (cookie banner overlap, modal trigger visibility issues). The login form (`#member_login_form`) is in the DOM at all times, so we set values via JS and click the form's submit button.
 
 ## Docker Usage
+
+> **Consider pinning this image before giving it credentials.** `ghcr.io/borski/ticketsatwork:latest` is a mutable tag and receives your TicketsAtWork (`TAW_USER`/`TAW_PASS`) credentials. Pin it to a reviewed `@sha256:` digest or build it locally (see the README section "Pinning Docker images"). Pinned or locally built commands are not pre-approved, so they will ask for permission.
 
 ```bash
 docker pull ghcr.io/borski/ticketsatwork:latest

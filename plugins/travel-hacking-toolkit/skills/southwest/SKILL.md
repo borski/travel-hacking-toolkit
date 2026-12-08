@@ -5,7 +5,7 @@ category: flights
 summary: SW fare classes, points pricing, Companion Pass. Change flight price drop monitor.
 api_key: None (requires Patchright)
 docker_image: ghcr.io/borski/sw-fares
-allowed-tools: Bash(python3 *), Bash(docker *)
+allowed-tools: Bash(python3 skills/southwest/scripts/search_fares.py *), Bash(python3 skills/southwest/scripts/check_change.py *), Bash(python3 skills/southwest/scripts/monitor.py *), Bash(python3 scripts/search_fares.py *), Bash(python3 scripts/check_change.py *), Bash(python3 scripts/monitor.py *), Bash(docker run --rm ghcr.io/borski/sw-fares *), Bash(docker run --rm -e SW_USERNAME -e SW_PASSWORD ghcr.io/borski/sw-fares *), Bash(docker pull ghcr.io/borski/sw-fares:latest)
 ---
 
 # Southwest Airlines Search
@@ -17,6 +17,8 @@ Search southwest.com via Patchright (undetected Playwright fork). This is the on
 **Requires Patchright** (undetected Playwright fork). Standard Playwright and agent-browser are detected and blocked by SW. Patchright patches the browser fingerprint to bypass detection.
 
 **Must run headed (headless=False).** SW detects headless browsers even with Patchright. On macOS, a Chrome window briefly appears and closes. For background operation with no popup, use Docker:
+
+> **Consider pinning this image before giving it credentials.** `ghcr.io/borski/sw-fares:latest` is a mutable tag and receives your Southwest (`SW_USERNAME`/`SW_PASSWORD`, for the `change` commands) credentials. Pin it to a reviewed `@sha256:` digest or build it locally (see the README section "Pinning Docker images"). Pinned or locally built commands are not pre-approved, so they will ask for permission.
 
 ```bash
 # Search new flights (default, no login needed)

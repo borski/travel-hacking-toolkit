@@ -5,28 +5,32 @@ Record a Chase Travel flight search by capturing network traffic.
 1. Logs in automatically
 2. Opens the flights page, dismisses modal
 3. Prints READY - you do the search manually in the browser
-4. Captures all API requests/responses
-5. When flight results appear, saves the captured data
+4. Captures all API requests/responses (cookie/auth/session headers redacted)
+5. When flight results appear, saves the captured data to an owner-only
+   folder: $CHASE_CAPTURE_DIR or ~/.cache/chase-travel (0700 dir, 0600 files)
 
 Usage:
     export CHASE_USERNAME=... CHASE_PASSWORD=...
     python3 record_search.py
 """
 
-import json
 import os
 import sys
 import time
-from pathlib import Path
 
 # Reuse login logic from main script
-from search_flights import (
+from search_flights import (  # noqa: F401  (REDACTED and helpers re-exported)
+    REDACTED,
+    default_capture_dir,
     get_cookie_path,
     get_profile_dir,
     inject_cookies,
     is_logged_in,
     login,
+    private_capture_dir,
+    redact_headers,
     save_cookies,
+    write_private_json,
 )
 
 
@@ -34,6 +38,9 @@ def main():
     profile_dir = get_profile_dir()
     cookie_path = get_cookie_path()
     os.makedirs(profile_dir, exist_ok=True)
+    capture_dir = private_capture_dir()
+    capture_path = os.path.join(capture_dir, "chase-network-capture.json")
+    screenshot_path = os.path.join(capture_dir, "chase-recorded-results.png")
 
     username = os.environ.get("CHASE_USERNAME", "")
     password = os.environ.get("CHASE_PASSWORD", "")
@@ -92,7 +99,7 @@ def main():
                     "url": request.url,
                     "method": request.method,
                     "post_data": post_data,
-                    "headers": dict(request.headers),
+                    "headers": redact_headers(dict(request.headers)),
                     "resource_type": request.resource_type,
                     "timestamp": time.time(),
                 }
@@ -124,7 +131,7 @@ def main():
                 entry = {
                     "url": response.url,
                     "status": response.status,
-                    "headers": dict(response.headers),
+                    "headers": redact_headers(dict(response.headers)),
                     "body_preview": body[:5000]
                     if isinstance(body, str)
                     else str(body)[:5000],
@@ -212,22 +219,20 @@ def main():
                 break
             # Save interim capture
             if captured_requests or captured_responses:
-                with open("/tmp/chase-network-capture.json", "w") as f:
-                    json.dump(
-                        {
-                            "requests": captured_requests,
-                            "responses": captured_responses,
-                            "interim": True,
-                        },
-                        f,
-                        indent=2,
-                        default=str,
-                    )
+                write_private_json(
+                    capture_path,
+                    {
+                        "requests": captured_requests,
+                        "responses": captured_responses,
+                        "interim": True,
+                    },
+                )
             time.sleep(5)
 
         # Take final screenshot
-        page.screenshot(path="/tmp/chase-recorded-results.png", full_page=True)
-        print("Screenshot saved: /tmp/chase-recorded-results.png", file=sys.stderr)
+        page.screenshot(path=screenshot_path, full_page=True)
+        os.chmod(screenshot_path, 0o600)
+        print(f"Screenshot saved: {screenshot_path}", file=sys.stderr)
 
         # Save captured data
         save_cookies(ctx, cookie_path)
@@ -239,14 +244,13 @@ def main():
             "page_text_preview": page.inner_text("body")[:3000],
         }
 
-        with open("/tmp/chase-network-capture.json", "w") as f:
-            json.dump(output, f, indent=2, default=str)
+        write_private_json(capture_path, output)
 
         print(
             f"\nCaptured {len(captured_requests)} requests, {len(captured_responses)} responses",
             file=sys.stderr,
         )
-        print("Saved to /tmp/chase-network-capture.json", file=sys.stderr)
+        print(f"Saved to {capture_path}", file=sys.stderr)
 
         # Also print summary
         print("\n=== API CALLS ===", file=sys.stderr)

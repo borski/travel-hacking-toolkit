@@ -31,7 +31,7 @@
     },
     "airbnb": {
       "type": "local",
-      "command": ["npx", "-y", "@openbnb/mcp-server-airbnb@latest", "--ignore-robots-txt"],
+      "command": ["npx", "-y", "@openbnb/mcp-server-airbnb@0.3.0"],
       "enabled": true
     },
     "seats-aero": {

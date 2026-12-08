@@ -19,6 +19,8 @@ Check AAdvantage award miles balance, elite status (Gold/Platinum/Platinum Pro/E
 pip install patchright && patchright install chromium
 ```
 
+> **Consider pinning this image before giving it credentials.** `ghcr.io/borski/aa-miles-check:latest` is a mutable tag and receives your AAdvantage (`AA_USERNAME`/`AA_PASSWORD`) credentials. Pin it to a reviewed `@sha256:` digest or build it locally (see the README section "Pinning Docker images"). Pinned or locally built commands are not pre-approved, so they will ask for permission.
+
 Or use Docker (no local install needed):
 ```bash
 docker pull ghcr.io/borski/aa-miles-check:latest
@@ -31,15 +33,13 @@ docker build -t aa-check skills/american-airlines/
 Pass credentials via environment variables or flags. If you use a secrets manager (1Password, Vault, etc.), inject them however you normally would.
 
 ```bash
-# Environment variables
-AA_USERNAME=your_aa_number AA_PASSWORD=your_password \
-  python3 scripts/check_balance.py --json
+# Environment variables (export them from your shell rc or secrets manager;
+# never type the password on the command line, where it lands in shell
+# history and `ps`)
+python3 scripts/check_balance.py --json
 
-# Flags
-python3 scripts/check_balance.py --username YOUR_AA_NUMBER --password YOUR_PASSWORD --json
-
-# Docker
-docker run --rm -e AA_USERNAME=your_aa_number -e AA_PASSWORD=your_password aa-check --json
+# Docker (-e NAME with no value passes the variable through from your shell)
+docker run --rm -e AA_USERNAME -e AA_PASSWORD aa-check --json
 ```
 
 ## 2FA Handling
@@ -74,6 +74,16 @@ python3 scripts/check_balance.py --profile user1 --json
 - **File (default):** Script polls `/tmp/aa-2fa-code.txt` every 2 seconds. Write the 6-digit code there.
 - **Direct flag:** `--code 123456` if you already have the code before running.
 - **Custom file path:** `--code-file /path/to/code.txt`
+
+**Docker:** a code written to the host's `/tmp` never reaches the container, so the default file method times out. Mount a private host folder and point `--code-file` at it (or set `AA_2FA_COMMAND`):
+
+```bash
+mkdir -p -m 700 ~/.aa-2fa
+docker run --rm -e AA_USERNAME -e AA_PASSWORD -v ~/.aa-2fa:/aa-2fa \
+  aa-check --code-file /aa-2fa/code.txt --json
+# when the script prints "2FA REQUIRED", on the host:
+echo "123456" > ~/.aa-2fa/code.txt
+```
 
 ## Output
 

@@ -88,7 +88,7 @@ Example: Emirates business at 72,500 miles
 
 ### Step 4: Calculate Opportunity Cost (CPP)
 
-Use `points-valuations.json` to assess what each currency is "worth":
+Use `points-valuations.json` to assess what each currency is "worth". Valuations have an as-of date. Run `python3 scripts/data_status.py age data/points-valuations.json` first, show that as-of date with any cpp figure, and pass on its "MAY BE OUT OF DATE" warning when present (see the points-valuations skill's Staleness Check). Never adjust the numbers from memory.
 
 ```
 opportunity_cost = effective_cost × point_value_cpp / 100

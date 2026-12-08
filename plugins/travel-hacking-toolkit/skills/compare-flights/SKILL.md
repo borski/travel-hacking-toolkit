@@ -105,7 +105,9 @@ For every seats.aero award result, calculate the effective cost in each transfer
 For each award (e.g., United business at 88,000 miles):
   1. Look up which currencies transfer to United: Chase UR (1:1), Bilt (1:1)
   2. Calculate effective cost: 88,000 / 1.0 = 88,000 UR or 88,000 Bilt
-  3. Calculate opportunity cost using data/points-valuations.json:
+  3. Calculate opportunity cost using data/points-valuations.json (run
+     `python3 scripts/data_status.py age data/points-valuations.json` once and show its
+     as-of date, plus its "MAY BE OUT OF DATE" warning when present):
      88,000 UR × 1.7cpp floor = $1,496 equivalent
 ```
 

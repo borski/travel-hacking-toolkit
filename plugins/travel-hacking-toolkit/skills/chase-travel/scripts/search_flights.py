@@ -128,12 +128,56 @@ def get_cookie_path():
     return os.path.join(os.path.dirname(profile), "cookies.json")
 
 
+def write_private_json(path, data):
+    """Write JSON readable only by the owner (0600), whatever the umask.
+
+    Used for logged-in session data. os.open sets the mode on create; the
+    fchmod also tightens a file that already exists with a looser mode.
+    """
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, mode=0o700, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    if hasattr(os, "fchmod"):
+        os.fchmod(fd, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(data, f, indent=2, default=str)
+
+
+REDACTED = "[REDACTED]"
+# Header names (lowercase) whose values carry session or auth secrets.
+_SECRET_HEADERS = {"cookie", "set-cookie", "authorization", "proxy-authorization"}
+_SECRET_HEADER_HINTS = ("token", "auth", "session", "csrf", "xsrf", "cookie", "secret", "api-key")
+
+
+def redact_headers(headers):
+    """Return a copy of headers with cookie/auth/session values replaced."""
+    def is_secret(name):
+        lower = name.lower()
+        return lower in _SECRET_HEADERS or any(h in lower for h in _SECRET_HEADER_HINTS)
+
+    return {k: (REDACTED if is_secret(k) else v) for k, v in (headers or {}).items()}
+
+
+def default_capture_dir():
+    """Where network captures go: $CHASE_CAPTURE_DIR or ~/.cache/chase-travel (not /tmp)."""
+    return os.environ.get("CHASE_CAPTURE_DIR") or str(
+        Path.home() / ".cache" / "chase-travel"
+    )
+
+
+def private_capture_dir(path=None):
+    """Create (if needed) and return an owner-only (0700) directory for captures."""
+    target = path or default_capture_dir()
+    os.makedirs(target, mode=0o700, exist_ok=True)
+    os.chmod(target, 0o700)
+    return target
+
+
 def save_cookies(context, path):
-    """Export cookies from browser context to JSON file."""
+    """Export cookies from browser context to an owner-only JSON file."""
     cookies = context.cookies()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
-        json.dump(cookies, f, indent=2)
+    write_private_json(path, cookies)
     print(f"Saved {len(cookies)} cookies to {path}", file=sys.stderr)
 
 
@@ -141,8 +185,13 @@ def inject_cookies(context, path):
     """Inject saved cookies into browser context."""
     if not os.path.exists(path):
         return False
-    with open(path) as f:
-        cookies = json.load(f)
+    try:
+        with open(path) as f:
+            cookies = json.load(f)
+    except (OSError, ValueError) as e:
+        # e.g. a root-owned 0600 file written by the Docker container
+        print(f"Could not read saved cookies at {path} ({e}); logging in fresh", file=sys.stderr)
+        return False
     if not cookies:
         return False
     chase_cookies = [c for c in cookies if "chase.com" in c.get("domain", "")]
@@ -3597,6 +3646,10 @@ def main():
                 file=sys.stderr,
             )
             captured = {"requests": [], "responses": []}
+            # Bodies can carry account data: owner-only dir and file, not /tmp.
+            capture_path = os.path.join(
+                private_capture_dir(), "chase-network-capture.json"
+            )
 
             def on_req(req):
                 url = req.url.lower()
@@ -3658,8 +3711,7 @@ def main():
                 # so page.on("request"/"response") callbacks never fire.
                 # page.wait_for_timeout processes browser events during the wait.
                 page.wait_for_timeout(5000)
-                with open("/tmp/chase-network-capture.json", "w") as f:
-                    json.dump(captured, f, indent=2, default=str)
+                write_private_json(capture_path, captured)
                 print(
                     f"  [{len(captured['requests'])}req/{len(captured['responses'])}res]",
                     file=sys.stderr,
@@ -3669,11 +3721,10 @@ def main():
             ctx.close()
 
             # Final save AFTER close (close flushes remaining events)
-            with open("/tmp/chase-network-capture.json", "w") as f:
-                json.dump(captured, f, indent=2, default=str)
+            write_private_json(capture_path, captured)
 
             print(
-                f"Saved {len(captured['requests'])} requests, {len(captured['responses'])} responses to /tmp/chase-network-capture.json",
+                f"Saved {len(captured['requests'])} requests, {len(captured['responses'])} responses to {capture_path}",
                 file=sys.stderr,
             )
             sys.exit(0)

@@ -308,7 +308,8 @@ docker run --rm -e SW_USERNAME -e SW_PASSWORD ghcr.io/borski/sw-fares \
 
 # American Airlines: AAdvantage balance + elite status (not in AwardWallet)
 docker pull ghcr.io/borski/aa-miles-check:latest
-docker run --rm -e AA_USERNAME=your_number -e AA_PASSWORD=your_pass ghcr.io/borski/aa-miles-check --json
+# AA_USERNAME / AA_PASSWORD come from your shell env; never type the password inline
+docker run --rm -e AA_USERNAME -e AA_PASSWORD ghcr.io/borski/aa-miles-check --json
 
 # Chase Travel: UR portal pricing, Points Boost, Edit hotels
 docker pull ghcr.io/borski/chase-travel:latest
@@ -340,6 +341,31 @@ docker build -t ghcr.io/borski/<image-name>:local skills/<skill-name>/
 
 The `Dockerfile` in each skill directory shows exactly what's in the image. All five skill images build on `ghcr.io/borski/patchright-docker` as the base.
 
+### Pinning Docker images
+
+Every command above pulls a mutable `:latest` tag. Five of the images receive bank or loyalty logins (`CHASE_*`, `AMEX_*`, `SW_*`, `TAW_*`, `AA_*`). If one of those tags is ever replaced (a compromised registry account, a bad build), the next run hands your credentials to the new image. For credentialed images, pin to a digest you have reviewed, or build locally.
+
+**Option 1: pin to a digest.** Pull once, check what you got, then use the digest everywhere in place of the bare image name:
+
+```bash
+docker pull ghcr.io/borski/chase-travel:latest
+docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/borski/chase-travel:latest
+# -> ghcr.io/borski/chase-travel@sha256:<digest>
+
+# Keep it in your shell rc and use it in every command:
+export CHASE_TRAVEL_IMAGE='ghcr.io/borski/chase-travel@sha256:<digest>'
+docker run --rm -v ~/.chase-travel-profiles:/profiles -e CHASE_USERNAME -e CHASE_PASSWORD \
+    "$CHASE_TRAVEL_IMAGE" script /scripts/search_flights.py --help
+```
+
+Repeat for `amex-travel`, `sw-fares`, `ticketsatwork` and `aa-miles-check`. A digest never changes, so to update you pull again, review, and re-pin on purpose.
+
+**Option 2: build locally.** `docker build -t local/chase-travel skills/chase-travel/` uses the scripts in your checkout, but each `Dockerfile` still starts `FROM ghcr.io/borski/patchright-docker:latest`. Pin that line too: pull the base, run the same `docker inspect` command on it, and change the `FROM` line to `ghcr.io/borski/patchright-docker@sha256:<digest>`.
+
+Notes:
+- The skills' pre-approved commands (`allowed-tools` in `southwest` and `ticketsatwork`) match only the unpinned `ghcr.io/borski/<image>` form. Pinned or locally built commands will ask for permission each time, which is the safe default. To skip the prompt, add the exact pinned form, for example `Bash(docker run --rm -e TAW_USER -e TAW_PASS ghcr.io/borski/ticketsatwork@sha256:<digest> *)`, to that skill's `allowed-tools`.
+- `setup.sh` / `setup.ps1` and `scripts/smoke-test.sh` still reference `:latest` to pull and check the images. That is fine for pulling, but run credentialed commands against the pinned reference.
+
 ## How It Works
 
 ### Skills
@@ -363,7 +389,23 @@ MCP (Model Context Protocol) servers give your AI real-time tools it can call di
 - `.mcp.json` for Claude Code (auto-discovered from the repo root)
 - `plugins/travel-hacking-toolkit/.mcp.json` for Codex plugin installs
 
-Skiplagged, Kiwi.com, Trivago, Ferryhopper, and Airbnb need no setup at all. LiteAPI is also a remote server but needs an API key configured in your settings.
+Skiplagged, Kiwi.com, Trivago, Ferryhopper, and Airbnb need no keys. LiteAPI is also a remote server but needs an API key configured in your settings.
+
+#### Pinning the Airbnb MCP server
+
+Airbnb is the one server that runs locally: `npx` downloads `@openbnb/mcp-server-airbnb` from npm and runs it at session start. Claude Code and OpenCode start it with your full shell environment, which after `setup-keys.sh` includes every travel and bank credential, so an unpinned `@latest` would run whatever the newest npm release is with those variables visible to it. The three configs therefore pin one exact version, and the server no longer passes `--ignore-robots-txt` (it now honours Airbnb's robots.txt, so some requests may be refused).
+
+The configs pin `@openbnb/mcp-server-airbnb@0.3.0` (checked 2026-12-05). To move to a newer release:
+
+```bash
+npm view @openbnb/mcp-server-airbnb version          # newest published version
+npm view @openbnb/mcp-server-airbnb time --json      # publish dates, to pick a release that has been out a while
+# then replace 0.3.0 with that version in all three files:
+#   .mcp.json, plugins/travel-hacking-toolkit/.mcp.json, opencode.json
+python3 -m unittest discover -s scripts/tests        # checks all three use the same pinned version
+```
+
+To upgrade later, review the release on GitHub, change the version in all three files, and rerun the test. To keep your other credentials away from it entirely, start your agent from a shell that has not loaded them, or (macOS/Linux, Claude Code) change the Airbnb entry to `"command": "env", "args": ["-i", "PATH=${PATH}", "HOME=${HOME}", "npx", "-y", "@openbnb/mcp-server-airbnb@<version>"]`.
 
 **Why Codex needs a plugin:** OpenCode and Claude Code both auto-discover MCP servers from a repo-local config file. Codex doesn't. It only loads MCP servers from `~/.codex/config.toml` or from an installed plugin. The toolkit ships a Codex plugin (under `plugins/travel-hacking-toolkit/`) that bundles the MCP config so Codex users get the same out-of-the-box experience as the other two tools. `setup.sh` wires this up automatically when you select the Codex option.
 

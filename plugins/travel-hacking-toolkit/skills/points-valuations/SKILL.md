@@ -42,7 +42,11 @@ Run these steps in order for any "should I use points?" question. Each step can 
 
 ## Staleness Check
 
-Look at `_meta.last_updated` in the data file. If it's more than 45 days old, re-fetch from the source URLs in `_meta.sources` and update the file. Programs devalue regularly, and stale valuations lead to bad recommendations.
+Run `python3 scripts/data_status.py age data/points-valuations.json` (offline) before quoting any floor or ceiling. It prints the file's as-of date (`_meta.last_updated`) and its age against the 45-day limit in `_meta.staleness_days`.
+
+- **Always show the as-of date** next to any valuation you quote, e.g. "Chase UR floor 1.5cpp (valuations as of 2026-03-21)".
+- **If the line says "MAY BE OUT OF DATE",** repeat that warning to the user in one sentence and keep using the file's numbers as the best available baseline. Do not invent, adjust or "update" values from memory. If you can reach the source URLs in `_meta.sources`, re-fetch them and update the file (setting `_meta.last_updated`); otherwise tell the user the valuations need a manual refresh.
+- Programs devalue regularly, and stale valuations lead to bad recommendations, so a stale file lowers confidence in borderline verdicts (redemptions within ~0.2cpp of the floor or ceiling).
 
 ## How to Compute CPP Correctly
 

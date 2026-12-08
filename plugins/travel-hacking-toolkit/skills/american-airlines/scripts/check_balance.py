@@ -35,7 +35,7 @@ def parse_args():
         "--username", default=os.environ.get("AA_USERNAME"), help="AA login"
     )
     parser.add_argument(
-        "--password", default=os.environ.get("AA_PASSWORD"), help="AA password"
+        "--password", default=os.environ.get("AA_PASSWORD"), help="AA password (prefer the AA_PASSWORD env var: a flag value shows up in shell history and ps)"
     )
     parser.add_argument(
         "--json", action="store_true", dest="json_output", help="Output JSON"

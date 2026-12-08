@@ -84,7 +84,7 @@ Table of cash prices by destination. Source each result.
 ## Points Analysis
 
 Effective balance table (direct + transferable). CPP math for each viable award option.
-Compare against points-valuations.json floors/ceilings.
+Compare against points-valuations.json floors/ceilings, noting the valuations' as-of date (and the "MAY BE OUT OF DATE" warning from `python3 scripts/data_status.py age data/points-valuations.json` when present).
 
 ---
 

@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   static:
     name: Static checks
@@ -25,3 +28,6 @@ jobs:
 
       - name: Run smoke test (static checks only)
         run: bash scripts/smoke-test.sh --quick
+
+      - name: Run unit tests (scripts/tests + skills/*/tests, offline)
+        run: bash scripts/run-unit-tests.sh

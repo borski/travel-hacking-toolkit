@@ -7,7 +7,8 @@ Thanks for the interest. This guide covers the patterns the toolkit expects so y
 1. Fork and clone
 2. Make your change
 3. Run `bash scripts/smoke-test.sh --quick` (must pass with 0 failures)
-4. Open a PR with a clear description
+4. Run `bash scripts/run-unit-tests.sh` (offline unit tests; CI runs both)
+5. Open a PR with a clear description
 
 That's the short version. The rest of this doc explains the *why* behind the patterns and the gotchas that have bitten contributors before.
 

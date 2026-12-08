@@ -5,8 +5,11 @@ name: refresh-data
 # with refresh scripts are updated here (transfer bonuses + FHR/THC/Chase-Edit
 # hotel properties); the hand-curated reference files are not touched.
 #
-# Both refresh scripts are fail-closed (they write nothing if the scrape fails
-# or returns too little), so a bad run leaves the committed data untouched.
+# Both refresh scripts are fail-closed (they write nothing and exit nonzero if
+# the scrape fails or returns too little), so a bad run leaves the committed
+# data untouched. Each refresh step may fail without blocking the other or the
+# commit of whatever did refresh cleanly; the last step then fails the job so
+# the failure shows up as a red run instead of being hidden.
 
 on:
   schedule:
@@ -28,10 +31,20 @@ jobs:
           python-version: "3.11"
 
       - name: Refresh transfer bonuses (scrapes Frequent Miler)
-        run: python3 scripts/refresh-transfer-bonuses.py || echo "transfer-bonuses refresh failed — leaving existing data (non-fatal)"
+        id: transfer_bonuses
+        continue-on-error: true
+        run: python3 scripts/refresh-transfer-bonuses.py
+
+      # Offline and always safe: moves any bonus whose own end date has passed
+      # out of active_bonuses, so a failed scrape cannot leave ended bonuses
+      # listed as active. Does not touch _meta.last_updated.
+      - name: Move past-dated transfer bonuses to expired_recently
+        run: python3 scripts/data_status.py bonuses --sweep
 
       - name: Refresh hotel property data (FHR / THC / Chase Edit KML)
-        run: python3 scripts/refresh-hotel-data.py || echo "hotel-data refresh failed — leaving existing data (non-fatal)"
+        id: hotel_data
+        continue-on-error: true
+        run: python3 scripts/refresh-hotel-data.py
 
       - name: Commit if anything changed
         run: |
@@ -44,3 +57,14 @@ jobs:
           else
             echo "No data changes this run."
           fi
+
+      - name: Fail the job if any refresh failed
+        if: steps.transfer_bonuses.outcome != 'success' || steps.hotel_data.outcome != 'success'
+        run: |
+          if [ "${{ steps.transfer_bonuses.outcome }}" != "success" ]; then
+            echo "::error::transfer-bonuses refresh failed (${{ steps.transfer_bonuses.outcome }}); data/transfer-bonuses.json was not updated"
+          fi
+          if [ "${{ steps.hotel_data.outcome }}" != "success" ]; then
+            echo "::error::hotel-data refresh failed (${{ steps.hotel_data.outcome }}); hotel property files were not updated"
+          fi
+          exit 1

@@ -21,6 +21,8 @@ Search the Chase Ultimate Rewards travel portal for flights and hotels via Patch
 pip install patchright && patchright install chromium
 ```
 
+> **Consider pinning this image before giving it credentials.** `ghcr.io/borski/chase-travel:latest` is a mutable tag and receives your Chase (`CHASE_USERNAME`/`CHASE_PASSWORD`) credentials. Pin it to a reviewed `@sha256:` digest or build it locally (see the README section "Pinning Docker images"). Pinned or locally built commands are not pre-approved, so they will ask for permission.
+
 Or use Docker (no local install needed):
 ```bash
 docker pull ghcr.io/borski/chase-travel:latest
@@ -90,6 +92,8 @@ Capture network traffic during a manual search. Useful for debugging or discover
 # Local only (needs interactive browser)
 python3 scripts/record_search.py
 ```
+
+Captures and the results screenshot go to `$CHASE_CAPTURE_DIR` (default `~/.cache/chase-travel`, created 0700; files 0600), not `/tmp`. Cookie, authorization, session and CSRF header values are replaced with `[REDACTED]`, but response bodies can still contain account details: delete the folder when you are done. Saved login cookies (`cookies.json` next to the profile) are also written 0600.
 
 ## 2FA Flow
 

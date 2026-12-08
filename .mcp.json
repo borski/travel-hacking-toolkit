@@ -25,7 +25,7 @@
     },
     "airbnb": {
       "command": "npx",
-      "args": ["-y", "@openbnb/mcp-server-airbnb@latest", "--ignore-robots-txt"]
+      "args": ["-y", "@openbnb/mcp-server-airbnb@0.3.0"]
     },
     "seats-aero": {
       "type": "http",
