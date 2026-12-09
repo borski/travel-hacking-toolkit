@@ -38,6 +38,11 @@
       "type": "remote",
       "url": "https://seats.aero/mcp",
       "enabled": true
+    },
+    "octotrip-rental-cars": {
+      "type": "remote",
+      "url": "https://mcp.octotrip.app/rental-cars/mcp",
+      "enabled": true
     }
   }
 }
