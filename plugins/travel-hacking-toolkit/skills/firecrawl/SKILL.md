@@ -25,7 +25,6 @@ The body names a provider, a capability, and its options:
 
 ```json
 {
-  "origin": "travel-hacking-toolkit",
   "alexandria": {
     "provider": "agoda-com",
     "capability": "hotels/suggest",
@@ -44,7 +43,6 @@ curl -s https://api.firecrawl.dev/v2/scrape \
   -H "$FIRECRAWL_AUTH" \
   -H "Content-Type: application/json" \
   -d '{
-    "origin": "travel-hacking-toolkit",
     "alexandria": {
       "provider": "agoda-com",
       "capability": "hotels/suggest",
@@ -63,7 +61,6 @@ curl -s https://api.firecrawl.dev/v2/scrape \
   -H "$FIRECRAWL_AUTH" \
   -H "Content-Type: application/json" \
   -d '{
-    "origin": "travel-hacking-toolkit",
     "alexandria": {
       "provider": "agoda-com",
       "capability": "hotels/search",
@@ -99,7 +96,6 @@ curl -s https://api.firecrawl.dev/v2/scrape \
   -H "$FIRECRAWL_AUTH" \
   -H "Content-Type: application/json" \
   -d '{
-    "origin": "travel-hacking-toolkit",
     "alexandria": {
       "provider": "agoda-com",
       "capability": "hotels/property_rooms",
@@ -116,7 +112,6 @@ curl -s https://api.firecrawl.dev/v2/scrape \
   -H "$FIRECRAWL_AUTH" \
   -H "Content-Type: application/json" \
   -d '{
-    "origin": "travel-hacking-toolkit",
     "alexandria": {
       "provider": "agoda-com",
       "capability": "hotels/property_reviews",
