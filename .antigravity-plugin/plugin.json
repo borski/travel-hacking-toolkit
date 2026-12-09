@@ -3,7 +3,7 @@
   "name": "travel-hacker",
   "displayName": "Travel Hacking Toolkit",
   "version": "1.3.0",
-  "description": "Plan trips with points, miles, and cash. 54 skills and 7 MCP servers for award flights, hotels, loyalty balances, and transfer partner math.",
+  "description": "Plan trips with points, miles, and cash. 55 skills and 8 MCP servers for award flights, hotels, loyalty balances, and transfer partner math.",
   "suggestedPrompts": [
     "Plan a 10-day Scandinavia trip in August on points",
     "Find the cheapest business class to Tokyo for two in March",
