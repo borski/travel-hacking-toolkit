@@ -12,6 +12,9 @@
     "ferryhopper": {
       "serverUrl": "https://mcp.ferryhopper.com/mcp"
     },
+    "skyaccess": {
+      "serverUrl": "https://mcp.skyaccess.com/mcp"
+    },
     "liteapi": {
       "serverUrl": "https://mcp.liteapi.travel/api/mcp",
       "disabled": true
