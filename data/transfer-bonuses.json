@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "last_updated": "2026-12-07",
+    "last_updated": "2026-12-15",
     "staleness_days": 7,
     "description": "Active credit card transfer bonuses. Each bonus shows the current promotional ratio along with primary sources verifying it. Refreshed weekly via scripts/refresh-transfer-bonuses.py which scrapes Frequent Miler and cross-checks against AwardWallet. Confidence levels per Research Integrity Protocol: VERIFIED = both FM and AwardWallet agree; LIKELY = only FM; UNVERIFIED = inferred or single mention without strong source.",
     "primary_sources": [
@@ -20,37 +20,6 @@
     }
   },
   "active_bonuses": [
-    {
-      "id": "amex_membership_rewards_to_marriott_bonvoy_35pct_2026_12",
-      "from_program": "amex_membership_rewards",
-      "from_display": "Amex Membership Rewards",
-      "to_program": "marriott_bonvoy",
-      "to_display": "Marriott Bonvoy",
-      "bonus_pct": 35,
-      "ratio": 1.35,
-      "start_date": "2026-10-20",
-      "end_date_inclusive": "2026-12-10",
-      "confidence": "VERIFIED",
-      "sources": [
-        "https://frequentmiler.com/35-percent-transfer-bonus-american-express-membership-rewards-marriott-bonvoy/",
-        "https://awardwallet.com/news/credit-card-transfer-bonuses/"
-      ]
-    },
-    {
-      "id": "capital_one_to_qatar_avios_15pct_2026_12",
-      "from_program": "capital_one",
-      "from_display": "Capital One Miles",
-      "to_program": "qatar_avios",
-      "to_display": "Qatar Privilege Club Avios",
-      "bonus_pct": 15,
-      "ratio": 1.15,
-      "start_date": "2026-11-15",
-      "end_date_inclusive": "2026-12-14",
-      "confidence": "LIKELY",
-      "sources": [
-        "https://frequentmiler.com/15-transfer-bonus-to-qatar-privilege-club-from-capital-one-miles/"
-      ]
-    },
     {
       "id": "amex_membership_rewards_to_avianca_lifemiles_10pct_2026_12",
       "from_program": "amex_membership_rewards",
@@ -85,14 +54,6 @@
     }
   ],
   "expired_recently": [
-    {
-      "id": "citi_typ_to_cathay_asia_miles_10pct_2026_11",
-      "from_display": "Citi ThankYou Rewards",
-      "to_display": "Cathay Pacific Asia Miles",
-      "bonus_pct": 10,
-      "end_date_inclusive": "2026-11-14",
-      "note": "Recently expired (auto-moved from active list)."
-    },
     {
       "id": "capital_one_to_virgin_atlantic_30pct_2026_11",
       "from_display": "Capital One Miles",
@@ -139,6 +100,22 @@
       "to_display": "Wyndham",
       "bonus_pct": 30,
       "end_date_inclusive": "2026-12-03",
+      "note": "Recently expired (auto-moved from active list)."
+    },
+    {
+      "id": "amex_membership_rewards_to_marriott_bonvoy_35pct_2026_12",
+      "from_display": "Amex Membership Rewards",
+      "to_display": "Marriott Bonvoy",
+      "bonus_pct": 35,
+      "end_date_inclusive": "2026-12-10",
+      "note": "Recently expired (auto-moved from active list)."
+    },
+    {
+      "id": "capital_one_to_qatar_avios_15pct_2026_12",
+      "from_display": "Capital One Miles",
+      "to_display": "Qatar Privilege Club Avios",
+      "bonus_pct": 15,
+      "end_date_inclusive": "2026-12-14",
       "note": "Recently expired (auto-moved from active list)."
     }
   ],
