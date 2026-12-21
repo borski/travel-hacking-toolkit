@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "last_updated": "2026-12-15",
+    "last_updated": "2026-12-21",
     "staleness_days": 7,
     "description": "Active credit card transfer bonuses. Each bonus shows the current promotional ratio along with primary sources verifying it. Refreshed weekly via scripts/refresh-transfer-bonuses.py which scrapes Frequent Miler and cross-checks against AwardWallet. Confidence levels per Research Integrity Protocol: VERIFIED = both FM and AwardWallet agree; LIKELY = only FM; UNVERIFIED = inferred or single mention without strong source.",
     "primary_sources": [
@@ -21,19 +21,18 @@
   },
   "active_bonuses": [
     {
-      "id": "amex_membership_rewards_to_avianca_lifemiles_10pct_2026_12",
-      "from_program": "amex_membership_rewards",
-      "from_display": "Amex Membership Rewards",
-      "to_program": "avianca_lifemiles",
-      "to_display": "Avianca LifeMiles",
-      "bonus_pct": 10,
-      "ratio": 1.1,
-      "start_date": "2026-11-16",
-      "end_date_inclusive": "2026-12-16",
-      "confidence": "VERIFIED",
+      "id": "rove_to_jal_mileage_bank_65pct_2026_12",
+      "from_program": "rove",
+      "from_display": "Rove Miles",
+      "to_program": "jal_mileage_bank",
+      "to_display": "JAL (Japan Airlines) Mileage Bank",
+      "bonus_pct": 65,
+      "ratio": 1.65,
+      "start_date": "2026-12-17",
+      "end_date_inclusive": "2026-12-24",
+      "confidence": "LIKELY",
       "sources": [
-        "https://frequentmiler.com/10-transfer-bonus-to-avianca-lifemiles-from-amex-membership-rewards/",
-        "https://awardwallet.com/news/credit-card-transfer-bonuses/"
+        "https://frequentmiler.com/up-to-65-transfer-bonus-to-japan-airlines-mileage-bank-from-rove-miles/"
       ]
     },
     {
@@ -51,17 +50,25 @@
         "https://frequentmiler.com/40-percent-transfer-bonus-chase-ultimate-rewards-virgin-atlantic-flying-club/",
         "https://awardwallet.com/news/credit-card-transfer-bonuses/"
       ]
+    },
+    {
+      "id": "amex_membership_rewards_to_hilton_honors_30pct_2026_12",
+      "from_program": "amex_membership_rewards",
+      "from_display": "Amex Membership Rewards",
+      "to_program": "hilton_honors",
+      "to_display": "Hilton",
+      "bonus_pct": 30,
+      "ratio": 1.3,
+      "start_date": "2026-12-14",
+      "end_date_inclusive": "2026-12-31",
+      "confidence": "VERIFIED",
+      "sources": [
+        "https://frequentmiler.com/amex-membership-rewards-hilton-honors-30-percent-transfer-bonus/",
+        "https://awardwallet.com/news/credit-card-transfer-bonuses/"
+      ]
     }
   ],
   "expired_recently": [
-    {
-      "id": "capital_one_to_virgin_atlantic_30pct_2026_11",
-      "from_display": "Capital One Miles",
-      "to_display": "Virgin Atlantic Flying Club",
-      "bonus_pct": 30,
-      "end_date_inclusive": "2026-11-20",
-      "note": "Recently expired (auto-moved from active list)."
-    },
     {
       "id": "capital_one_to_flying_blue_20pct_2026_11",
       "from_display": "Capital One Miles",
@@ -116,6 +123,14 @@
       "to_display": "Qatar Privilege Club Avios",
       "bonus_pct": 15,
       "end_date_inclusive": "2026-12-14",
+      "note": "Recently expired (auto-moved from active list)."
+    },
+    {
+      "id": "amex_membership_rewards_to_avianca_lifemiles_10pct_2026_12",
+      "from_display": "Amex Membership Rewards",
+      "to_display": "Avianca LifeMiles",
+      "bonus_pct": 10,
+      "end_date_inclusive": "2026-12-16",
       "note": "Recently expired (auto-moved from active list)."
     }
   ],
