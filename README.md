@@ -19,7 +19,7 @@ Inside Claude Code, run:
 /plugin install travel-hacker@borski
 ```
 
-Done. 42 skills, 7 MCP servers (6 free + LiteAPI which needs a key), and the `travel-hacker` subagent are installed. Run `claude` from anywhere and ask it to plan a trip.
+Done. 42 skills, 8 MCP servers (7 free + LiteAPI which needs a key), and the `travel-hacker` subagent are installed. Run `claude` from anywhere and ask it to plan a trip.
 
 To verify the install, run `/travel-hacker:getting-started` inside Claude Code. It tells you which API keys are configured and points at the local setup script for the missing ones. Or in your shell: `claude plugin list | grep travel-hacker` should show the plugin.
 
@@ -42,7 +42,7 @@ hermes plugins install borski/travel-hacking-toolkit
 hermes plugins enable travel-hacker
 ```
 
-That gives you the skills and the 6 free MCP servers. Portable plugins install disabled, so the `enable` step is required. Put API keys in your shell environment or in `~/.hermes/.env`.
+That gives you the skills and the 7 free MCP servers. Portable plugins install disabled, so the `enable` step is required. Put API keys in your shell environment or in `~/.hermes/.env`.
 
 **Clone path.** Hermes loads repo-local skills from `.agents/skills` (already a symlink to `skills/`) once you trust the checkout:
 
@@ -76,7 +76,7 @@ agy plugin list    # should show travel-hacker, enabled
 
 The plugin then shows up in the App under **Customizations > Installed** and in the CLI's `/plugin` panel.
 
-You get the 54 skills (as `travel-hacker:<skill>`), the `travel-hacker` agent (`agy --agent travel-hacker`), the toolkit rules as an always-on plugin rule, and the 7 MCP servers (named `travel-hacker_<server>`). The plugin reads `.antigravity-plugin/plugin.json`, `mcp_config.json`, and `rules/AGENTS.md` from the repo root. The install is a copy, so rerun the install command to pick up updates.
+You get the 54 skills (as `travel-hacker:<skill>`), the `travel-hacker` agent (`agy --agent travel-hacker`), the toolkit rules as an always-on plugin rule, and the 8 MCP servers (named `travel-hacker_<server>`). The plugin reads `.antigravity-plugin/plugin.json`, `mcp_config.json`, and `rules/AGENTS.md` from the repo root. The install is a copy, so rerun the install command to pick up updates.
 
 Skills read API keys from your shell environment, the same as Claude Code. See [Configure API keys](#configure-api-keys). LiteAPI is the exception, because Antigravity MCP configs don't expand environment variables. Its server ships disabled. To use it, add your own entry with the key (this writes it in plain text to `~/.gemini/config/mcp_config.json`):
 
@@ -100,7 +100,7 @@ Claude Desktop's chat UI doesn't support the plugin format yet, so use Cowork in
 
 ### Configure API keys
 
-The 6 free MCP servers (Skiplagged, Kiwi, Trivago, Ferryhopper, Airbnb, Seats.aero) work immediately with zero keys. Cash flight and hotel search work out of the box, and so does cached award search for flights in the next 60 days.
+The 7 free MCP servers (Skiplagged, Kiwi, Trivago, Ferryhopper, SkyAccess, Airbnb, Seats.aero) work immediately with zero keys. Cash flight and hotel search work out of the box, and so does cached award search for flights in the next 60 days.
 
 To unlock award search and the rest of the toolkit, you need API keys set as environment variables in your shell. Run the local setup script:
 
@@ -210,6 +210,7 @@ To check the plugin the way Antigravity loads it, run `agy plugin validate .` fr
 | [Kiwi.com](https://www.kiwi.com) | Flights with virtual interlining (creative cross-airline routing) | None (free) |
 | [Trivago](https://mcp.trivago.com/docs) | Hotel metasearch across booking sites | None (free) |
 | [Ferryhopper](https://ferryhopper.github.io/fh-mcp/) | Ferry routes across 33 countries, 190+ operators | None (free) |
+| [SkyAccess](https://skyaccess.com) | Search live empty leg flights, get charter price estimates, and submit booking requests. Free, no API key. | None (free) |
 | [Airbnb](https://github.com/openbnb-org/mcp-server-airbnb) | Search Airbnb listings, property details, pricing. Includes geocoding fix, property type filter, and DISABLE_GEOCODING opt-out. | None (free) |
 | [Seats.aero](https://seats.aero/mcp) | Official award search MCP. Cached availability for the next 60 days with no sign-in. Pro sign-in (OAuth) adds live search, alerts, award hotels, upgrades, and deals. | None for 60 days. Seats.aero Pro for the rest |
 | [LiteAPI](https://mcp.liteapi.travel) | Hotel search with live rates and booking | [LiteAPI](https://liteapi.travel) |
@@ -458,7 +459,7 @@ MCP (Model Context Protocol) servers give your AI real-time tools it can call di
 - `mcp.json` for Hermes Agent (Agent Plugins v1, keyless servers only)
 - `mcp_config.json` for Antigravity plugin installs, and an identical `.agents/mcp_config.json` for Antigravity in a clone
 
-Skiplagged, Kiwi.com, Trivago, Ferryhopper, and Airbnb need no keys. LiteAPI is also a remote server but needs an API key configured in your settings. Antigravity MCP configs don't expand environment variables, so LiteAPI ships disabled there. See the [Antigravity install](#antigravity) to add it with your key.
+Skiplagged, Kiwi.com, Trivago, Ferryhopper, SkyAccess, and Airbnb need no keys. LiteAPI is also a remote server but needs an API key configured in your settings. Antigravity MCP configs don't expand environment variables, so LiteAPI ships disabled there. See the [Antigravity install](#antigravity) to add it with your key.
 
 #### Pinning the Airbnb MCP server
 
