@@ -19,7 +19,7 @@ Inside Claude Code, run:
 /plugin install travel-hacker@borski
 ```
 
-Done. 42 skills, 7 MCP servers (6 free + LiteAPI which needs a key), and the `travel-hacker` subagent are installed. Run `claude` from anywhere and ask it to plan a trip.
+Done. 42 skills, 8 MCP servers (7 free + LiteAPI which needs a key), and the `travel-hacker` subagent are installed. Run `claude` from anywhere and ask it to plan a trip.
 
 To verify the install, run `/travel-hacker:getting-started` inside Claude Code. It tells you which API keys are configured and points at the local setup script for the missing ones. Or in your shell: `claude plugin list | grep travel-hacker` should show the plugin.
 
@@ -42,7 +42,7 @@ hermes plugins install borski/travel-hacking-toolkit
 hermes plugins enable travel-hacker
 ```
 
-That gives you the skills and the 6 free MCP servers. Portable plugins install disabled, so the `enable` step is required. Put API keys in your shell environment or in `~/.hermes/.env`.
+That gives you the skills and the 7 free MCP servers. Portable plugins install disabled, so the `enable` step is required. Put API keys in your shell environment or in `~/.hermes/.env`.
 
 **Clone path.** Hermes loads repo-local skills from `.agents/skills` (already a symlink to `skills/`) once you trust the checkout:
 
@@ -76,7 +76,7 @@ agy plugin list    # should show travel-hacker, enabled
 
 The plugin then shows up in the App under **Customizations > Installed** and in the CLI's `/plugin` panel.
 
-You get the 54 skills (as `travel-hacker:<skill>`), the `travel-hacker` agent (`agy --agent travel-hacker`), the toolkit rules as an always-on plugin rule, and the 7 MCP servers (named `travel-hacker_<server>`). The plugin reads `.antigravity-plugin/plugin.json`, `mcp_config.json`, and `rules/AGENTS.md` from the repo root. The install is a copy, so rerun the install command to pick up updates.
+You get the 55 skills (as `travel-hacker:<skill>`), the `travel-hacker` agent (`agy --agent travel-hacker`), the toolkit rules as an always-on plugin rule, and the 8 MCP servers (named `travel-hacker_<server>`). The plugin reads `.antigravity-plugin/plugin.json`, `mcp_config.json`, and `rules/AGENTS.md` from the repo root. The install is a copy, so rerun the install command to pick up updates.
 
 Skills read API keys from your shell environment, the same as Claude Code. See [Configure API keys](#configure-api-keys). LiteAPI is the exception, because Antigravity MCP configs don't expand environment variables. Its server ships disabled. To use it, add your own entry with the key (this writes it in plain text to `~/.gemini/config/mcp_config.json`):
 
@@ -100,7 +100,7 @@ Claude Desktop's chat UI doesn't support the plugin format yet, so use Cowork in
 
 ### Configure API keys
 
-The 6 free MCP servers (Skiplagged, Kiwi, Trivago, Ferryhopper, Airbnb, Seats.aero) work immediately with zero keys. Cash flight and hotel search work out of the box, and so does cached award search for flights in the next 60 days.
+The 7 free MCP servers (Skiplagged, Kiwi, Trivago, Ferryhopper, Airbnb, Seats.aero, OctoTrip) work immediately with zero keys. Cash flight, hotel, and rental car search work out of the box, and so does cached award search for flights in the next 60 days.
 
 To unlock award search and the rest of the toolkit, you need API keys set as environment variables in your shell. Run the local setup script:
 
@@ -212,6 +212,7 @@ To check the plugin the way Antigravity loads it, run `agy plugin validate .` fr
 | [Ferryhopper](https://ferryhopper.github.io/fh-mcp/) | Ferry routes across 33 countries, 190+ operators | None (free) |
 | [Airbnb](https://github.com/openbnb-org/mcp-server-airbnb) | Search Airbnb listings, property details, pricing. Includes geocoding fix, property type filter, and DISABLE_GEOCODING opt-out. | None (free) |
 | [Seats.aero](https://seats.aero/mcp) | Official award search MCP. Cached availability for the next 60 days with no sign-in. Pro sign-in (OAuth) adds live search, alerts, award hotels, upgrades, and deals. | None for 60 days. Seats.aero Pro for the rest |
+| [OctoTrip Rental Cars](https://github.com/octotrip/rental-cars) | Rental car search with real-time pricing across vendors, grouped by car category | None (free) |
 | [LiteAPI](https://mcp.liteapi.travel) | Hotel search with live rates and booking | [LiteAPI](https://liteapi.travel) |
 
 ### Skills (API knowledge for your AI)
@@ -297,6 +298,7 @@ Also use **tripadvisor** (under Destinations) for hotel ratings, rankings, subra
 |-------|-------------|---------|
 | **atlas-obscura** | Hidden gems and unusual attractions near any destination. | None (free) |
 | **deutsche-bahn** | Deutsche Bahn (DB) train search across Germany and into AT/CH/NL/FR/BE via the open-source db-vendo-client. Stations, journeys, departure boards. No API key. Pairs with scandinavia-transit for Europe-wide rail coverage. | None |
+| **octotrip-rental-cars** | Rental car search with real-time pricing across vendors. No API key. | None (free) |
 | **scandinavia-transit** | Trains, buses, ferries in Norway, Sweden, and Denmark. Includes Danish fare/zone pricing. | Entur + Trafiklab + Rejseplanen |
 | **tripadvisor** | Hotel ratings, restaurant search, attraction reviews, nearby search via Terra API. | TripAdvisor |
 <!-- END: readme:destinations -->

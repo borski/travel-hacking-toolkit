@@ -30,6 +30,10 @@
     "seats-aero": {
       "type": "http",
       "url": "https://seats.aero/mcp"
+    },
+    "octotrip-rental-cars": {
+      "type": "http",
+      "url": "https://mcp.octotrip.app/rental-cars/mcp"
     }
   }
 }

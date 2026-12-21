@@ -22,6 +22,9 @@
     },
     "seats-aero": {
       "serverUrl": "https://seats.aero/mcp"
+    },
+    "octotrip-rental-cars": {
+      "serverUrl": "https://mcp.octotrip.app/rental-cars/mcp"
     }
   }
 }
