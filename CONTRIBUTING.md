@@ -169,6 +169,10 @@ Use `.env` for local secrets. Use `.env.example` to document required env vars. 
 
 `scripts/smoke-test.sh` doesn't currently scan for this, but `ggshield` does. Run it locally if you're touching anything sensitive.
 
+## Branches
+
+Trunk-based: work lands on `main` and there is no `dev` brench. Feature branches and PRs into `main` are the norm for anything worth a review, but `main`is what users install (the plugin and `install.sh` read it), so a merge to `main`  is live the moment it lands. The weekly data refresh commits straight to `main` from GitHub Actions (`refresh-data.yml`, fail-closed scripts).
+
 ## Pull Request Etiquette
 
 - **Small, focused PRs.** One skill per PR. One bug fix per PR. Avoid grab-bags.
