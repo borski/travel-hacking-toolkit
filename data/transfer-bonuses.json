@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "last_updated": "2026-12-21",
+    "last_updated": "2026-12-28",
     "staleness_days": 7,
     "description": "Active credit card transfer bonuses. Each bonus shows the current promotional ratio along with primary sources verifying it. Refreshed weekly via scripts/refresh-transfer-bonuses.py which scrapes Frequent Miler and cross-checks against AwardWallet. Confidence levels per Research Integrity Protocol: VERIFIED = both FM and AwardWallet agree; LIKELY = only FM; UNVERIFIED = inferred or single mention without strong source.",
     "primary_sources": [
@@ -20,21 +20,6 @@
     }
   },
   "active_bonuses": [
-    {
-      "id": "rove_to_jal_mileage_bank_65pct_2026_12",
-      "from_program": "rove",
-      "from_display": "Rove Miles",
-      "to_program": "jal_mileage_bank",
-      "to_display": "JAL (Japan Airlines) Mileage Bank",
-      "bonus_pct": 65,
-      "ratio": 1.65,
-      "start_date": "2026-12-17",
-      "end_date_inclusive": "2026-12-24",
-      "confidence": "LIKELY",
-      "sources": [
-        "https://frequentmiler.com/up-to-65-transfer-bonus-to-japan-airlines-mileage-bank-from-rove-miles/"
-      ]
-    },
     {
       "id": "chase_ur_to_virgin_atlantic_40pct_2026_12",
       "from_program": "chase_ur",
@@ -65,6 +50,21 @@
       "sources": [
         "https://frequentmiler.com/amex-membership-rewards-hilton-honors-30-percent-transfer-bonus/",
         "https://awardwallet.com/news/credit-card-transfer-bonuses/"
+      ]
+    },
+    {
+      "id": "rove_to_jal_mileage_bank_65pct_2026_12",
+      "from_program": "rove",
+      "from_display": "Rove Miles",
+      "to_program": "jal_mileage_bank",
+      "to_display": "JAL (Japan Airlines) Mileage Bank",
+      "bonus_pct": 65,
+      "ratio": 1.65,
+      "start_date": "2026-12-17",
+      "end_date_inclusive": "2026-12-31",
+      "confidence": "LIKELY",
+      "sources": [
+        "https://frequentmiler.com/up-to-65-transfer-bonus-to-japan-airlines-mileage-bank-from-rove-miles/"
       ]
     }
   ],
@@ -131,6 +131,14 @@
       "to_display": "Avianca LifeMiles",
       "bonus_pct": 10,
       "end_date_inclusive": "2026-12-16",
+      "note": "Recently expired (auto-moved from active list)."
+    },
+    {
+      "id": "rove_to_jal_mileage_bank_65pct_2026_12",
+      "from_display": "Rove Miles",
+      "to_display": "JAL (Japan Airlines) Mileage Bank",
+      "bonus_pct": 65,
+      "end_date_inclusive": "2026-12-24",
       "note": "Recently expired (auto-moved from active list)."
     }
   ],
