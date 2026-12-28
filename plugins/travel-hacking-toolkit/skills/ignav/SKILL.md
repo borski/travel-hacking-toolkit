@@ -1,18 +1,18 @@
 ---
 name: ignav
-description: Fast REST API flight search via ignav.com. Cash prices, booking links, market selection for price arbitrage. Include in every flight search alongside Duffel and other sources.
+description: REST flight search via ignav.com. Cash fares by market, award flights by loyalty program, and booking links. Include in every flight search alongside Duffel and other sources.
 category: flights
-summary: Fast REST API cash prices. Market selection for arbitrage.
+summary: REST cash fares by market and award prices by program.
 api_key: Ignav (1,000 free)
 ---
 
 # Flight Search via Ignav API
 
-Fast REST API flight search at `https://ignav.com`. Returns structured JSON with prices, itineraries, and booking links. 1,000 free requests, no rate limit.
+Use the REST API at `https://ignav.com` to compare cash and award itineraries. Fetch booking links separately after the traveler picks a flight. An API key is required. The first 1,000 successful requests per account are free, then [usage pricing](https://ignav.com/pricing) applies.
 
 ## Setup
 
-Get a free API key at https://ignav.com/signup (1,000 requests, no credit card).
+Sign up at https://ignav.com/signup and verify your email to get an API key.
 
 Set `IGNAV_API_KEY` in your environment or `.env` file.
 
@@ -20,7 +20,7 @@ Set `IGNAV_API_KEY` in your environment or `.env` file.
 
 1. Parse the user's request (origin, destination, dates, trip type, passengers, cabin)
 2. Look up airport codes if user gave city names
-3. Search flights (one-way or round-trip)
+3. Search cash fares or award flights (one-way or round-trip)
 4. Present results in markdown table
 5. Get booking links if user wants to book
 
@@ -33,6 +33,8 @@ curl -s "https://ignav.com/api/airports?q=Barcelona&limit=5" \
   -H "X-Api-Key: $IGNAV_API_KEY"
 ```
 
+Use future travel dates in place of the date placeholders.
+
 ### One-Way Flights
 
 ```bash
@@ -42,7 +44,7 @@ curl -s -X POST "https://ignav.com/api/fares/one-way" \
   -d '{
     "origin": "SFO",
     "destination": "JFK",
-    "departure_date": "2026-05-15",
+    "departure_date": "DEPARTURE_YYYY-MM-DD",
     "adults": 1,
     "cabin_class": "economy"
   }'
@@ -57,20 +59,42 @@ curl -s -X POST "https://ignav.com/api/fares/round-trip" \
   -d '{
     "origin": "SFO",
     "destination": "JFK",
-    "departure_date": "2026-05-15",
-    "return_date": "2026-05-20",
+    "departure_date": "DEPARTURE_YYYY-MM-DD",
+    "return_date": "RETURN_YYYY-MM-DD",
     "adults": 1,
     "cabin_class": "economy"
   }'
 ```
 
+### Award Flights
+
+For Southwest Rapid Rewards, use economy on Southwest-operated flights without lap infants. For other programs, see the [program codes](https://ignav.com/docs/awards#awards-programs).
+
+```bash
+curl -s -X POST "https://ignav.com/api/awards/one-way" \
+  -H "X-Api-Key: $IGNAV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "origin": "SJC",
+    "destination": "DEN",
+    "departure_date": "DEPARTURE_YYYY-MM-DD",
+    "programs": ["southwest"]
+  }'
+```
+
+For a round trip, use `/api/awards/round-trip` and add `return_date`. Omit the cash filters `market` and `max_price`.
+
+For each itinerary, show `award.program_name`, `award.points` and `award.taxes` (amount and currency) for the whole party. Check `award.status` and `award.taxes.status` separately. Flag unverified values. Compare cash for the same flights, travelers and cabin.
+
 ### Booking Links
+
+Use the selected itinerary’s `ignav_id` with the same account. Show one link per group in `booking_options`. Each group needs a separate purchase. For an award, change the path below to `/api/awards/booking-links`. The traveler signs in and redeems with the airline.
 
 ```bash
 curl -s -X POST "https://ignav.com/api/fares/booking-links" \
   -H "X-Api-Key: $IGNAV_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"ignav_id": "the_itinerary_id", "adults": 1}'
+  -d '{"ignav_id": "the_itinerary_id"}'
 ```
 
 ## Parameters
@@ -80,7 +104,7 @@ curl -s -X POST "https://ignav.com/api/fares/booking-links" \
 | `adults` | int | Number of adults (default: 1) |
 | `children` | int | Number of children (default: 0) |
 | `cabin_class` | string | `economy`, `premium_economy`, `business`, `first` |
-| `max_stops` | int | 0 (direct only), 1, or 2 |
+| `max_stops` | int | 0 (nonstop), 1, or 2 |
 | `max_price` | int | Maximum price filter |
 | `departure_time_range` | object | `{"earliest_hour": 8, "latest_hour": 20}` |
 | `airlines_include` | array | Only these airline codes |
@@ -89,12 +113,13 @@ curl -s -X POST "https://ignav.com/api/fares/booking-links" \
 
 ## Response Structure
 
-Each itinerary contains:
-- `price`: `{"amount": 299, "currency": "USD"}`
+Read the `itineraries` array. For cash fares, use these fields.
+
+- `price`: `{"amount": 299, "currency": "USD", "status": "verified"}`
 - `outbound`: carrier, duration_minutes, segments array
-- `inbound`: same (null for one-way)
+- `inbound`: same (omitted for one-way)
 - `cabin_class`: the cabin class
-- `bags`: `{"carry_on": 1, "checked": 0}`
+- `bags`: reported allowances, when available. Missing counts are unknown.
 - `ignav_id`: unique ID for booking links
 
 Each segment: `marketing_carrier_code`, `flight_number`, `departure_airport`, `departure_time_local`, `arrival_airport`, `arrival_time_local`, `duration_minutes`, `aircraft`.
@@ -115,5 +140,5 @@ After the table, highlight cheapest, fastest, and best value. Call out tradeoffs
 - Dates are required for all searches
 - Default to round-trip and economy if not specified
 - Use airport search endpoint for city name lookups
-- **Market affects prices.** Same route can cost significantly less from a different market. Try departure country first, then destination country.
-- **Does NOT include Southwest.** Use google-flights skill for SW.
+- **Market affects cash prices.** Same route can cost significantly less from a different market. Try departure country first, then destination country.
+- Southwest cash fares may also appear. Use `airlines_include: ["WN"]` to limit a cash search to Southwest. Keep checking the southwest skill for coverage.
