@@ -17,6 +17,10 @@
       "type": "streamable-http",
       "url": "https://mcp.ferryhopper.com/mcp"
     },
+    "skyaccess": {
+      "type": "streamable-http",
+      "url": "https://mcp.skyaccess.com/mcp"
+    },
     "airbnb": {
       "type": "stdio",
       "command": "npx",
