@@ -243,7 +243,7 @@ Start here: the **orchestration skills** call everything else automatically.
 |-------|-------------|---------|
 | **duffel** | Primary cash prices. Real GDS per-fare-class data. | Duffel |
 | **google-flights** | Browser-automated Google Flights. All airlines including Southwest. | None (requires agent-browser) |
-| **ignav** | Fast REST API cash prices. Market selection for arbitrage. | Ignav (1,000 free) |
+| **ignav** | REST cash fares by market and award prices by program. | Ignav (1,000 free) |
 | **seatmaps** | Aircraft seat maps, cabin dimensions, seat recommendations. | None (requires agent-browser) |
 | **seats-aero** | Award availability across 27 mileage programs. Partner API, plus the official MCP (keyless for the next 60 days, Pro sign-in for live search and alerts). | Seats.aero Pro/Partner (MCP free for 60 days) |
 | **southwest** | SW fare classes, points pricing, Companion Pass. Change flight price drop monitor. Docker: `ghcr.io/borski/sw-fares`. | None (requires Patchright) |
