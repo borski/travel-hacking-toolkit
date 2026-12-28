@@ -14,7 +14,7 @@ This is not a pick-one list. Each source returns different results, different pr
 | Priority | Source | Strengths | Blind Spots |
 |----------|--------|-----------|-------------|
 | 1 | **Duffel** (skill) | Most accurate cash prices. Real GDS per-fare-class data. Bookable. | Southwest depends on the org's enabled content (a personal key had none as of Nov 2026). No award pricing. Offers expire in 15-30 min. |
-| 2 | **Ignav** (skill) | Fast REST API. Market selection for price arbitrage. Free. | No Southwest. No award pricing. |
+| 2 | **Ignav** (skill) | REST cash fares by market and awards by program, including Southwest. | API key required. First 1,000 successful requests free per account. Coverage varies by route and date. |
 | 3 | **Google Flights** (skill, agent-browser) | Covers ALL airlines including Southwest cash prices. Free. Economy/business comparison. | Prices can be inflated vs GDS. No points pricing. |
 | 4 | **Skiplagged** (MCP) | Hidden city fares. Zero config. | No Southwest. Can be noisy on small markets. |
 | 5 | **Kiwi.com** (MCP) | Virtual interlining (creative cross-airline routings). Zero config. | Returns garbage on small markets. No Southwest. |
@@ -27,7 +27,7 @@ This is not a pick-one list. Each source returns different results, different pr
 
 **Run ALL of these in parallel:** Duffel + Ignav + Google Flights + Skiplagged + Kiwi + Bilt.
 
-Bilt is keyless and is the one source here that may return Southwest cash fares, so include it on domestic routes rather than treating it as a points-only tool.
+Bilt is keyless and can return Southwest cash fares, so include it on domestic routes. Ignav can also return Southwest economy fares. For Rapid Rewards on Southwest-operated flights in economy without lap infants, use `/api/awards/one-way` or `/api/awards/round-trip` with `programs: ["southwest"]`. Compare points plus taxes against cash on matching flights.
 
 Skiplagged and Kiwi are keyless MCP servers — they are available in every properly launched session. Attempt the tool call before ever claiming MCP is unavailable, and never substitute improvised browser scraping for these sources (see `fallback-and-resilience`).
 
