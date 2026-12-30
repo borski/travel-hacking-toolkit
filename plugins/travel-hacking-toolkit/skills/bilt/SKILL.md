@@ -266,23 +266,32 @@ Returns:
 
 ### Step 2: Poll for results
 
-```bash
-curl -s "https://api.biltrewards.com/public/travel/flights/search/$ID"
-```
-
-`remainingBatches` ticks down to 0 over 5 to 15 seconds. The response includes the `offers` array as soon as the first batch returns. Poll every 3 to 5 seconds until `remainingBatches == 0` for the complete result set.
+Each poll returns only the new offers. Use the search ID from Step 1 and save every batch, including the first. A separate preview request can consume offers that later polls won't repeat. The last batch can be empty.
 
 ```bash
-# Polling loop
-for i in 1 2 3 4 5; do
-  RESP=$(curl -s "https://api.biltrewards.com/public/travel/flights/search/$ID")
-  REMAINING=$(echo "$RESP" | jq -r '.data.remainingBatches')
-  echo "Poll $i: $REMAINING batches remaining"
-  [ "$REMAINING" = "0" ] && break
-  sleep 4
-done
-echo "$RESP" | jq '.data.offers | length'
+# Poll every four seconds. Only publish RESP when the search is complete.
+poll_flights() {
+  local i batch remaining combined='{"data":{"offers":[]}}'
+  for i in 1 2 3 4 5; do
+    sleep 4
+    batch=$(curl -fsS "https://api.biltrewards.com/public/travel/flights/search/$ID") || return 1
+    remaining=$(jq -er '.data.remainingBatches | numbers' <<< "$batch") || return 1
+    combined=$(printf '%s\n' "$combined" "$batch" | jq -cs '
+      .[0].data.offers as $earlier
+      | .[1] | .data.offers = ($earlier + (.data.offers // []))') || return 1
+    if [ "$remaining" = 0 ]; then
+      printf '%s\n' "$combined"
+      return 0
+    fi
+  done
+  echo "Flight search incomplete after $i polls" >&2
+  return 1
+}
+
+RESP=$(poll_flights) && jq '.data.offers | length' <<< "$RESP"
 ```
+
+If polling fails or times out, skip the filters below and report the search as incomplete. An incomplete search is not evidence that a flight is unavailable.
 
 ### Required parameters
 
