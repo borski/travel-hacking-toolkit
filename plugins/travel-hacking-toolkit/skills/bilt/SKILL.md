@@ -377,7 +377,8 @@ echo "$RESP" | jq '
 # Filter to nonstop only
 echo "$RESP" | jq '
   [.data.offers[]
-   | select(([.slices[].segments | length] | add) == ([.slices | length]))
+   | select((.slices | length) > 0 and
+            all(.slices[]; (.segments | length) == 1 and (.segments[0].stops | length) == 0))
    | {airline: .owner.name, cash: .totalAmount, points: .totalPointsRequired}]'
 ```
 
